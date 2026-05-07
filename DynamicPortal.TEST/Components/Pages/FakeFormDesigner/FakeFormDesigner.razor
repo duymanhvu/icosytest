@@ -1,0 +1,487 @@
+@page "/admin/fake-form-designer/{Id:guid}"
+@rendermode InteractiveServer
+@using AntDesign
+@using DynamicPortal.TEST.Models
+@using DynamicPortal.TEST.Services
+@using System.Text.Json
+@inject IJSRuntime JSRuntime
+@inject AntDesign.MessageService MessageService
+@inject IFakeFormService FakeFormService
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<PageTitle>Thiết kế biểu mẫu - @(_templateRecord?.TemplateName ?? "Designer")</PageTitle>
+
+<div class="admin-page-container">
+    <div class="compact-header-row mb-3">
+        <div class="title-section">
+            <div class="blue-bar"></div>
+            <div>
+                <h3 class="page-title">Thiết kế biểu mẫu: @(_templateRecord?.TemplateName)</h3>
+                <div class="text-muted mt-1" style="font-size: 11px;">Kéo thả các công cụ từ bên trái vào khu vực thiết kế để xây dựng giao diện.</div>
+            </div>
+        </div>
+        <div class="filter-section">
+            <Button Type="@ButtonType.Default" OnClick="@(() => Navigation.NavigateTo($"/admin/fake-form-preview/{Id}"))" Icon="eye" Class="me-2">Xem trước (Publish)</Button>
+            <Button Type="@ButtonType.Primary" OnClick="SaveToLocalStorage" Icon="save">Lưu thiết kế</Button>
+        </div>
+    </div>
+
+    <div class="designer-layout">
+    <div class="designer-toolbox">
+        <h4>Công cụ</h4>
+        <div class="newWidget grid-stack-item p-2 mb-2 border pointer shadow-sm bg-white" data-type="textbox">
+            <div class="grid-stack-item-content">
+                <Icon Type="font-colors" Theme="@IconThemeType.Outline" /> Nhập Text (Textbox)
+            </div>
+        </div>
+        <div class="newWidget grid-stack-item p-2 mb-2 border pointer shadow-sm bg-white" data-type="number">
+            <div class="grid-stack-item-content">
+                <Icon Type="number" Theme="@IconThemeType.Outline" /> Nhập Số (Number)
+            </div>
+        </div>
+        <div class="newWidget grid-stack-item p-2 mb-2 border pointer shadow-sm bg-white" data-type="datetime">
+            <div class="grid-stack-item-content">
+                <Icon Type="calendar" Theme="@IconThemeType.Outline" /> Ngày tháng (DateTime)
+            </div>
+        </div>
+        <div class="newWidget grid-stack-item p-2 mb-2 border pointer shadow-sm bg-white" data-type="combobox">
+            <div class="grid-stack-item-content">
+                <Icon Type="bars" Theme="@IconThemeType.Outline" /> Chọn giá trị (Combobox)
+            </div>
+        </div>
+        <div class="newWidget grid-stack-item p-2 mb-2 border pointer shadow-sm bg-white" data-type="checkbox">
+            <div class="grid-stack-item-content">
+                <Icon Type="check-square" Theme="@IconThemeType.Outline" /> Bật/Tắt (Checkbox)
+            </div>
+        </div>
+        <div class="newWidget grid-stack-item p-2 mb-2 border pointer shadow-sm bg-white" data-type="textarea">
+            <div class="grid-stack-item-content">
+                <Icon Type="profile" Theme="@IconThemeType.Outline" /> Văn bản (Textarea)
+            </div>
+        </div>
+        <div class="newWidget grid-stack-item p-2 mb-2 border pointer shadow-sm bg-white" data-type="file_upload">
+            <div class="grid-stack-item-content">
+                <Icon Type="paper-clip" Theme="@IconThemeType.Outline" /> Đính kèm file (PDF, Excel)
+            </div>
+        </div>
+        <div class="newWidget grid-stack-item p-2 mb-2 border pointer shadow-sm bg-white" data-type="child_table">
+            <div class="grid-stack-item-content">
+                <Icon Type="table" Theme="@IconThemeType.Outline" /> Bảng dữ liệu con (Popup CRUD)
+            </div>
+        </div>
+
+        <Divider />
+        <Button Type="@ButtonType.Primary" OnClick="SaveToLocalStorage" Block>
+            Lưu Thiết Kế
+        </Button>
+        <Button Type="@ButtonType.Default" OnClick="ImportFakeTemplate" Class="mt-2" Block>
+            Tải JSON vào Form
+        </Button>
+        
+        <div class="mt-2 text-center">
+            <a href="/admin/fake-form-preview/@Id" target="_blank" class="text-primary">
+                <Icon Type="link" /> Xem trước (Publish)
+            </a>
+        </div>
+
+        <div id="trash" class="mt-4 p-4 text-center border-danger pointer"
+            style="border: 2px dashed #ff4d4f; color: #ff4d4f; border-radius: 4px;">
+            <Icon Type="delete" Theme="@IconThemeType.Outline" /> Thả vào đây để xóa
+        </div>
+    </div>
+
+    <div class="designer-canvas">
+        <h4 class="mb-0">Khu vực thiết kế (Kéo thả vào đây)</h4>
+        <div id="grid-container" class="grid-stack mt-2">
+            <!-- Items added here via GridStack -->
+        </div>
+        <div class="mt-3">
+            <strong>Dữ liệu FormDefinition mô phỏng (JSON):</strong>
+            <pre style="background: #f4f4f4; padding: 10px; max-height: 300px; overflow-y: auto;">@JsonEditorContent</pre>
+            <Button Type="@ButtonType.Dashed" OnClick="FormatJson" Class="mt-2" Size="@ButtonSize.Small">Format JSON</Button>
+        </div>
+    </div>
+
+    <div class="designer-properties" @key="SelectedField?.Id">
+        <h4 class="mb-3"><Icon Type="setting" /> Thuộc tính</h4>
+        @if (_renderProperties && SelectedField != null)
+        {
+            var currentField = SelectedField;
+            <div class="mb-2 p-2 border rounded bg-light">
+                <div class="small text-muted">Loại trường đang chọn</div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge text-bg-primary">@GetSelectedFieldTypeDisplayName()</span>
+                    <code>@(currentField.Type ?? string.Empty)</code>
+                </div>
+            </div>
+            <Form @key="currentField" Model="@currentField" Layout="@FormLayout.Vertical">
+                <FormItem Label="Mã trường (ID)">
+                    <Input Value="@currentField.Id" ValueChanged="@((string v) => OnIdChanged(currentField, v))" />
+                </FormItem>
+                <FormItem Label="Tiêu đề (Label)">
+                    <Input Value="@currentField.Label" ValueChanged="@((string v) => OnLabelChanged(currentField, v))" />
+                </FormItem>
+                <FormItem Label="Gợi ý (Placeholder)">
+                    <Input @bind-Value="currentField.Placeholder" @bind-Value:after="SyncTemplateToJson" />
+                </FormItem>
+                <FormItem Label="Cho phép chỉnh sửa">
+                    <Switch Checked="@(!currentField.IsReadonly)" CheckedChanged="@((bool v) => { currentField.IsReadonly = !v; SyncTemplateToJson(); })" />
+                </FormItem>
+                @if (currentField.Type != "combobox")
+                {
+                    <FormItem Label="Giá trị mặc định">
+                        @if (currentField.Type == "number")
+                        {
+                            <AntDesign.InputNumber TValue="double?" Value="@GetSelectedNumberDefaultValue()" ValueChanged="@((double? v) => OnDefaultValueChanged(currentField, v?.ToString() ?? ""))" Style="width:100%;" />
+                        }
+                        else if (currentField.Type == "datetime")
+                        {
+                            <DatePicker TValue="DateTime?" Value="@GetSelectedDateDefaultValue()" OnChange="@((DateTimeChangedEventArgs<DateTime?> e) => OnDefaultValueChanged(currentField, e.Date?.ToString("yyyy-MM-ddTHH:mm:ss") ?? ""))" Style="width:100%;" />
+                        }
+                        else if (currentField.Type == "checkbox")
+                        {
+                            <Switch Checked="@GetSelectedCheckboxDefaultValue()" CheckedChanged="@((bool v) => OnCheckboxDefaultValueChanged(currentField, v))" />
+                        }
+                        else
+                        {
+                            <Input Value="@GetSelectedDefaultValueText()" ValueChanged="@((string v) => OnDefaultValueChanged(currentField, v))" Placeholder="Nhập giá trị mặc định" />
+                        }
+                    </FormItem>
+                }
+
+                <Divider />
+                <strong>Validation</strong>
+                <FormItem Label="Bắt buộc nhập">
+                    <Switch Checked="@currentField.Validation!.IsRequired" CheckedChanged="@((bool v) => { currentField.Validation!.IsRequired = v; SyncTemplateToJson(); })" />
+                </FormItem>
+                @if (currentField.Type == "number")
+                {
+                    <FormItem Label="Giá trị nhỏ nhất">
+                        <AntDesign.InputNumber @bind-Value="currentField.Validation!.Min" @bind-Value:after="SyncTemplateToJson" TValue="double?" />
+                    </FormItem>
+                    <FormItem Label="Giá trị lớn nhất">
+                        <AntDesign.InputNumber @bind-Value="currentField.Validation!.Max" @bind-Value:after="SyncTemplateToJson" TValue="double?" />
+                    </FormItem>
+                }
+                @if (currentField.Type == "combobox")
+                {
+                    <Divider />
+                    <strong>Cấu hình DataSource</strong>
+                    <FormItem Label="Loại nguồn dữ liệu">
+                        <select class="ant-input" value="@GetSelectedDataSourceType()" @onchange="OnSelectedDataSourceTypeChanged">
+                            <option value="static">static</option>
+                            <option value="api">api</option>
+                        </select>
+                    </FormItem>
+                    @if (string.Equals(GetSelectedDataSourceType(), "api", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <FormItem Label="URL API">
+                            <Input Value="@GetSelectedDataSourceUrl()" ValueChanged="@((string v) => OnSelectedDataSourceUrlChanged(v))" Placeholder="/api/get-symbol-status" />
+                        </FormItem>
+                    }
+                    <Divider />
+                    <strong>Phụ thuộc (depends_on / query_map)</strong>
+                    <div style="font-size:12px; color:#666; margin-bottom:8px;">
+                        Mỗi dòng: field cha -> tên query param.
+                    </div>
+                    @if (GetSelectedComboboxDependencyCount() == 0)
+                    {
+                        <div style="font-size:12px; color:#999; margin-bottom:8px;">Chưa có phụ thuộc.</div>
+                    }
+                    @for (int i = 0; i < GetSelectedComboboxDependencyCount(); i++)
+                    {
+                        var rowIndex = i;
+                        <InputGroup Compact>
+                            <Input Value="@GetSelectedComboboxDependencyField(rowIndex)" ValueChanged="@((string v) => OnSelectedComboboxDependencyFieldChanged(rowIndex, v))" Style="width: 42%;" Placeholder="Field cha (vd: exchange)" />
+                            <Input Value="@GetSelectedComboboxDependencyQueryParam(rowIndex)" ValueChanged="@((string v) => OnSelectedComboboxDependencyQueryParamChanged(rowIndex, v))" Style="width: 42%;" Placeholder="Query param (vd: exchange)" />
+                            <Button Style="width: 16%;" Danger OnClick="@(() => RemoveSelectedComboboxDependencyRow(rowIndex))">X</Button>
+                        </InputGroup>
+                        <br />
+                    }
+                    <Button Type="@ButtonType.Dashed" OnClick="AddSelectedComboboxDependencyRow" Block Icon="plus">Thêm phụ thuộc</Button>
+                    <Divider />
+                    <strong>Dữ liệu tĩnh (Options)</strong>
+                    @if (currentField.DataSource?.Options != null)
+                    {
+                        <div class="mb-2">
+                            @for (int i = 0; i < currentField.DataSource.Options.Count; i++)
+                            {
+                                var optIdx = i;
+                                var option = currentField.DataSource.Options[optIdx];
+                                <div class="mb-2 d-flex gap-1 align-items-center">
+                                    <Input @bind-Value="option.Value" Style="width: 35%;" Placeholder="Value" OnBlur="SyncTemplateToJson" />
+                                    <Input @bind-Value="option.Text" Style="width: 55%;" Placeholder="Hiển thị" OnBlur="SyncTemplateToJson" />
+                                    <Button Danger Icon="delete" Size="@ButtonSize.Small" OnClick="@(() => RemoveOption(currentField, optIdx))" />
+                                </div>
+                            }
+                        </div>
+                    }
+                    <Button Type="@ButtonType.Dashed" OnClick="@(() => AddOption(currentField))" Block Icon="plus" Size="@ButtonSize.Small">Thêm lựa chọn</Button>
+                    <Divider />
+                    <FormItem Label="Giá trị mặc định">
+                        <Select TValue="string" TItemValue="string" TItem="DataSourceOption"
+                                DataSource="@(currentField.DataSource?.Options ?? new List<DataSourceOption>())"
+                                ValueName="@nameof(DataSourceOption.Value)"
+                                LabelName="@nameof(DataSourceOption.Text)"
+                                Value="@GetSelectedDefaultValueText()"
+                                ValueChanged="@((string v) => OnDefaultValueChanged(currentField, v))"
+                                AllowClear />
+                    </FormItem>
+                }
+
+                @if (currentField.Type == "file_upload")
+                {
+                    <Divider />
+                    <strong>Cấu hình đính kèm file</strong>
+                    <FormItem Label="Định dạng chấp nhận">
+                        <Input @bind-Value="currentField.FileUpload!.Accept" @bind-Value:after="SyncTemplateToJson" Placeholder=".pdf,.xlsx,.xls,.docx" />
+                    </FormItem>
+                    <FormItem Label="Dung lượng tối đa (MB)">
+                        <AntDesign.InputNumber @bind-Value="currentField.FileUpload!.MaxSizeMb" @bind-Value:after="SyncTemplateToJson" TValue="int" Min="1" Max="200" />
+                    </FormItem>
+                    <FormItem Label="Số file tối đa">
+                        <AntDesign.InputNumber @bind-Value="currentField.FileUpload!.MaxFiles" @bind-Value:after="SyncTemplateToJson" TValue="int" Min="1" Max="20" />
+                    </FormItem>
+                }
+                @if (currentField.Type == "child_table")
+                {
+                    <Divider />
+                    <strong>Cấu hình dữ liệu con (Child Table)</strong>
+                    <div class="small text-muted mb-2">Sử dụng để nhập danh sách lặp lại (ví dụ: Danh sách cổ đông).</div>
+                    <FormItem Label="Tiêu đề Popup">
+                        <Input Value="@GetSelectedChildTablePopupTitle()" ValueChanged="@((string v) => { EnsureChildTableConfig(currentField).PopupTitle = v; SyncTemplateToJson(); })" />
+                    </FormItem>
+                    <FormItem Label="Nút thêm dòng">
+                        <Input Value="@GetSelectedChildTableAddButtonText()" ValueChanged="@((string v) => { EnsureChildTableConfig(currentField).AddButtonText = v; SyncTemplateToJson(); })" />
+                    </FormItem>
+                    <FormItem Label="Dòng tối thiểu">
+                        <AntDesign.InputNumber TValue="int" Value="@GetSelectedChildTableMinRows()" ValueChanged="@((int v) => { EnsureChildTableConfig(currentField).MinRows = v; SyncTemplateToJson(); })" Min="0" Max="100" />
+                    </FormItem>
+                    <FormItem Label="Dòng tối đa (0=unlimited)">
+                        <AntDesign.InputNumber TValue="int" Value="@GetSelectedChildTableMaxRowsInput()" ValueChanged="@((int v) => { EnsureChildTableConfig(currentField).MaxRows = v <= 0 ? null : v; SyncTemplateToJson(); })" Min="0" Max="1000" />
+                    </FormItem>
+                    <FormItem Label="Cho phép Thêm/Sửa/Xóa">
+                        <div class="d-flex gap-2">
+                            <Checkbox Checked="@GetSelectedChildTableAllowAdd()" CheckedChanged="@((bool v) => { EnsureChildTableConfig(currentField).AllowAdd = v; SyncTemplateToJson(); })">Thêm</Checkbox>
+                            <Checkbox Checked="@GetSelectedChildTableAllowEdit()" CheckedChanged="@((bool v) => { EnsureChildTableConfig(currentField).AllowEdit = v; SyncTemplateToJson(); })">Sửa</Checkbox>
+                            <Checkbox Checked="@GetSelectedChildTableAllowDelete()" CheckedChanged="@((bool v) => { EnsureChildTableConfig(currentField).AllowDelete = v; SyncTemplateToJson(); })">Xóa</Checkbox>
+                        </div>
+                    </FormItem>
+                    <Divider />
+                    <strong>Cột trong bảng con</strong>
+                    <div class="mb-2">
+                        @for (int i = 0; i < GetSelectedChildTableFieldCount(); i++)
+                        {
+                            var idx = i;
+                            <div class="p-2 border rounded mb-2 bg-white shadow-sm">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="badge text-bg-info">Cột @(idx + 1)</span>
+                                    <Button Danger Icon="delete" Size="@ButtonSize.Small" OnClick="@(() => RemoveSelectedChildTableField(idx))" />
+                                </div>
+                                <FormItem Label="Mã cột (ID)" MarginBottom="4">
+                                    <Input Value="@GetSelectedChildTableFieldId(idx)" ValueChanged="@((string v) => OnSelectedChildTableFieldIdChanged(idx, v))" Size="@InputSize.Small" />
+                                </FormItem>
+                                <FormItem Label="Tiêu đề cột" MarginBottom="4">
+                                    <Input Value="@GetSelectedChildTableFieldLabel(idx)" ValueChanged="@((string v) => OnSelectedChildTableFieldLabelChanged(idx, v))" Size="@InputSize.Small" />
+                                </FormItem>
+                                <FormItem Label="Loại cột" MarginBottom="0">
+                                    <select class="ant-input ant-input-sm" value="@GetSelectedChildTableFieldType(idx)" @onchange="@((ChangeEventArgs e) => OnSelectedChildTableFieldTypeChanged(idx, e.Value?.ToString()))">
+                                        <option value="textbox">textbox</option>
+                                        <option value="number">number</option>
+                                        <option value="combobox">combobox</option>
+                                    </select>
+                                </FormItem>
+                            </div>
+                        }
+                        <Button Type="@ButtonType.Dashed" OnClick="AddSelectedChildTableField" Block Icon="plus" Size="@ButtonSize.Small">Thêm cột</Button>
+                    </div>
+                }
+                
+                <Divider />
+                <div class="rules-section mt-3">
+                    <h5 class="mb-2"><Icon Type="branches" /> Ràng buộc (Rules)</h5>
+                    <div class="p-2 border rounded bg-white">
+                        <div class="small text-muted mb-2">@(string.IsNullOrEmpty(_editingRuleId) ? "Tạo nhanh quy tắc:" : "Sửa quy tắc:")</div>
+                        <div style="display:grid; gap:8px;">
+                            <Input @bind-Value="QuickRuleName" Size="@InputSize.Small" Placeholder="Tên quy tắc (tự động nếu để trống)" />
+                            <select class="ant-input ant-input-sm" @bind="QuickRuleTrigger">
+                                <option value="change">Khi thay đổi giá trị (change)</option>
+                                <option value="submit">Khi gửi form (submit)</option>
+                            </select>
+                            
+                            <div class="d-flex align-items-center gap-1">
+
+                                <span class="small">Nếu</span>
+                                <select class="ant-input ant-input-sm" @bind="QuickRuleSourceFieldId">
+                                    <option value="">-- Chọn trường --</option>
+                                    @foreach (var f in (CurrentTemplate.Fields ?? new List<DynamicFormField>()))
+                                    {
+                                        <option value="@f.Id">@f.Id (@f.Label)</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-1">
+                                <select class="ant-input ant-input-sm" style="width:70px;" @bind="QuickRuleOperator">
+                                    <option value="eq">==</option>
+                                    <option value="ne">!=</option>
+                                    <option value="gt">&gt;</option>
+                                    <option value="lt">&lt;</option>
+                                </select>
+                                <Input @bind-Value="QuickRuleSourceValue" Size="@InputSize.Small" Placeholder="Giá trị" />
+                            </div>
+
+                            <div class="d-flex align-items-center gap-1">
+                                <span class="small">Thì</span>
+                                <select class="ant-input ant-input-sm" @bind="QuickRuleAction">
+                                    <option value="set_value">Gán giá trị</option>
+                                    <option value="show">Hiển thị</option>
+                                    <option value="hide">Ẩn</option>
+                                    <option value="set_required">Bắt buộc</option>
+                                </select>
+                            </div>
+
+                            <select class="ant-input ant-input-sm" @bind="QuickRuleTargetFieldId">
+                                <option value="">-- Đích (Field) --</option>
+                                @foreach (var f in (CurrentTemplate.Fields ?? new List<DynamicFormField>()))
+                                {
+                                    <option value="@f.Id">@f.Id (@f.Label)</option>
+                                }
+                            </select>
+                            
+                            <Input @bind-Value="QuickRuleActionValue" Size="@InputSize.Small" Placeholder="Giá trị gán (nếu có)" />
+                            
+                            <div class="d-flex gap-2 mt-1">
+                                <Button Type="@ButtonType.Primary" Size="@ButtonSize.Small" OnClick="AddQuickRule" Block Ghost>
+                                    @(string.IsNullOrEmpty(_editingRuleId) ? "Thêm quy tắc" : "Cập nhật quy tắc")
+                                </Button>
+                                @if (!string.IsNullOrEmpty(_editingRuleId))
+                                {
+                                    <Button Size="@ButtonSize.Small" OnClick="CancelEditRule">Hủy</Button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong>Danh sách Rules (@(CurrentTemplate.Rules?.Count ?? 0))</strong>
+                            <Button Danger Type="@ButtonType.Link" Size="@ButtonSize.Small" OnClick="@(() => CurrentTemplate.Rules?.Clear())">Xóa hết</Button>
+                        </div>
+                        <div style="max-height: 200px; overflow-y: auto; font-size: 11px; background: #f9f9f9; padding: 5px; border: 1px solid #eee;">
+                            @if (CurrentTemplate.Rules == null || !CurrentTemplate.Rules.Any())
+                            {
+                                <div class="text-center text-muted py-2">Chưa có ràng buộc nào.</div>
+                            }
+                            else
+                            {
+                                @foreach (var rule in CurrentTemplate.Rules)
+                                {
+                                    <div class="mb-1 p-1 border-bottom d-flex justify-content-between align-items-center" style="@(rule.Id == _editingRuleId ? "background: #e6f7ff; border-left: 2px solid #1890ff;" : "")">
+                                        <span class="pointer" @onclick="@(() => EditRule(rule))">@rule.Name</span>
+                                        <div>
+                                            <Button Icon="edit" Size="@ButtonSize.Small" Type="@ButtonType.Link" OnClick="@(() => EditRule(rule))" />
+                                            <Button Danger Icon="close" Size="@ButtonSize.Small" Type="@ButtonType.Link" OnClick="@(() => CurrentTemplate.Rules.Remove(rule))" />
+                                        </div>
+                                    </div>
+                                }
+
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top">
+                    <Button Type="@ButtonType.Primary" OnClick="SyncTemplateToJson" Block Ghost Icon="sync">Cập nhật thiết kế</Button>
+                </div>
+            </Form>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <Icon Type="select" Style="font-size: 32px;" /><br />
+                Chọn một trường để cấu hình
+            </div>
+        }
+    </div>
+    </div>
+</div>
+
+<style>
+    .designer-layout {
+        display: flex;
+        gap: 15px;
+        height: calc(100vh - 120px);
+    }
+
+    .designer-toolbox,
+    .designer-properties {
+        width: 320px;
+        background: #fafafa;
+        padding: 15px;
+        border: 1px solid #e8e8e8;
+        overflow-y: auto;
+    }
+
+    .designer-canvas {
+        flex: 1;
+        padding: 15px;
+        background: #fff;
+        border: 1px solid #e8e8e8;
+        overflow-y: auto;
+    }
+
+    .grid-stack {
+        background: #f8f9fa;
+        border: 1px dashed #d9d9d9;
+        min-height: 400px;
+    }
+
+    .form-designer-widget {
+        border: 2px dashed #91caff;
+        background-color: #e6f4ff;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-weight: 500;
+        cursor: move;
+        border-radius: 4px;
+        width: 100%;
+        height: 100%;
+        padding: 10px;
+    }
+
+    .form-designer-widget .field-label {
+        font-size: 13px;
+        line-height: 1.25;
+        word-break: break-word;
+        max-width: 95%;
+    }
+
+    .form-designer-widget .field-type {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        font-size: 11px;
+        line-height: 1.1;
+        color: #4c6a91;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid #c7daf5;
+        border-radius: 999px;
+        padding: 1px 8px;
+        text-transform: none;
+        letter-spacing: 0;
+    }
+
+    .form-designer-widget:hover {
+        border: 2px solid #1677ff;
+        background-color: #bae0ff;
+    }
+
+    .pointer {
+        cursor: pointer;
+    }
+</style>

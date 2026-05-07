@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <ResourcePreloader />
+    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["DynamicPortal.TEST.styles.css"]" />
+    <link href="_content/AntDesign/css/ant-design-blazor.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/gridstack@10.2.0/dist/gridstack.min.css" rel="stylesheet" />
+    <ImportMap />
+    
+    <!-- Tích hợp TailwindCSS và Google Fonts theo mẫu code.html -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            important: true,
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#004085", 
+                        "secondary": "#f4a21d", 
+                        "accent-blue": "#0078d4",
+                        "status-cyan": "#0891b2",
+                        "pending-gray": "#4A4A4A",
+                        "processing-blue": "#475569",
+                        "background-light": "#f0f4f8",
+                        "background-dark": "#0f172a",
+                        "sidebar-purple": "#7F77DD",
+                        "muted-gray": "#64748b",
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "8px", 
+                        "lg": "12px", 
+                        "xl": "16px", 
+                        "2xl": "24px",
+                        "3xl": "32px",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        
+        /* Ghi đè bắt buộc lớp gap-3 từ Bootstrap sang chuẩn 0.75rem của Tailwind */
+        .gap-3 {
+            gap: 0.75rem !important;
+        }
+
+        .sidebar-item-active { 
+            background-color: #F39200 !important; 
+            color: #FFFFFF !important; 
+            position: relative;
+        }
+        .sidebar-item-active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 25%;
+            bottom: 25%;
+            width: 3px;
+            background-color: #F39200;
+            border-radius: 0 4px 4px 0;
+        }
+    </style>
+
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+
+<body>
+    <Routes @rendermode="InteractiveServer" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="_content/AntDesign/js/ant-design-blazor.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gridstack@10.2.0/dist/gridstack-all.js"></script>
+    <script src="js/dynamic-form-designer.js"></script>
+    <script src="js/localStorageDb.js"></script>
+</body>
+
+</html>

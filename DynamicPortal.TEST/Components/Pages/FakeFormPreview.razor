@@ -1,0 +1,469 @@
+@page "/admin/fake-form-preview/{Id:guid}"
+@rendermode InteractiveServer
+@using DynamicPortal.TEST.Models
+@using DynamicPortal.TEST.Services
+@using AntDesign
+@using System.Text.Json
+@inject IFakeFormService FakeFormService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager Navigation
+
+<PageTitle>Xem trước biểu mẫu - @(_templateRecord?.TemplateName ?? "Preview")</PageTitle>
+
+<style>
+    .preview-container {
+        background-color: #f0f2f5;
+        padding: 24px;
+        min-height: calc(100vh - 64px);
+    }
+    
+    .form-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        padding: 32px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Style cho chế độ xem chi tiết */
+    .detail-row {
+        border-bottom: 1px solid #f0f0f0;
+        padding: 10px 0;
+        display: flex;
+        align-items: flex-start;
+        height: 100%;
+    }
+
+    .detail-label {
+        color: #8c8c8c;
+        width: 160px;
+        flex-shrink: 0;
+        font-size: 13px;
+    }
+
+    .detail-value {
+        color: #1a1a1a;
+        font-weight: 600;
+        font-size: 14px;
+        flex-grow: 1;
+    }
+
+    .preview-grid-container {
+        background: transparent !important;
+    }
+
+    .grid-stack-item-content {
+        background: transparent !important;
+        border: none !important;
+        inset: 0 !important;
+    }
+
+    .form-field-wrapper {
+        padding: 8px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-field-label {
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: #333;
+        font-size: 14px;
+        display: block;
+    }
+
+    .required-star {
+        color: #ff4d4f;
+        margin-left: 4px;
+    }
+
+    .grid-stack > .grid-stack-item > .grid-stack-item-content {
+        overflow: visible !important;
+    }
+</style>
+
+<div class="preview-container">
+    <div class="form-card">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+            <div>
+                <h2 style="margin:0; font-weight: 600; color: #1a1a1a;">@(_templateRecord?.TemplateName ?? "Biểu mẫu thông tin")</h2>
+                <div class="text-muted small mt-1">
+                    @if (_isDetailView) { <Badge Status="@BadgeStatus.Processing" Text="Xem chi tiết" /> }
+                    else { <Badge Status="@BadgeStatus.Success" Text="Nhập liệu" /> }
+                </div>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <span class="text-muted me-2" style="font-size: 12px;">Chế độ:</span>
+                <RadioGroup @bind-Value="@_isDetailView" ButtonStyle="@RadioButtonStyle.Solid" Size="@InputSize.Small">
+                    <Radio Value="false">Nhập liệu</Radio>
+                    <Radio Value="true">Chi tiết</Radio>
+                </RadioGroup>
+                <Divider Type="@DividerType.Vertical" />
+                <Button Type="@ButtonType.Default" OnClick="@(() => Navigation.NavigateTo($"/admin/fake-form-designer/{Id}"))" Icon="edit">Sửa</Button>
+                @if (!_isDetailView) {
+                    <Button Type="@ButtonType.Primary" Icon="check" OnClick="OnSubmit" Size="@ButtonSize.Large">Gửi</Button>
+                }
+            </div>
+        </div>
+
+        @if (_isLoading)
+        {
+            <div class="text-center py-5">
+                <Spin Size="@AntDesign.SpinSize.Large" />
+            </div>
+        }
+        else if (CurrentTemplate == null || CurrentTemplate.Fields == null || !CurrentTemplate.Fields.Any())
+        {
+            <Result Status="@ResultStatus.Warning" Title="Chưa có dữ liệu" SubTitle="Biểu mẫu này chưa được thiết kế nội dung." />
+        }
+        else
+        {
+            <div id="preview-grid-container" class="grid-stack preview-grid-container">
+                @foreach (var field in CurrentTemplate.Fields)
+                {
+                    <div class="grid-stack-item" 
+                         gs-id="@field.Id" 
+                         gs-x="@field.Layout?.X" 
+                         gs-y="@field.Layout?.Y" 
+                         gs-w="@field.Layout?.W" 
+                         gs-h="@field.Layout?.H"
+                         @key="field.Id">
+                        <div class="grid-stack-item-content">
+                            @if (_isDetailView)
+                            {
+                                @* CHẾ ĐỘ XEM CHI TIẾT *@
+                                <div class="detail-row">
+                                    <div class="detail-label">@field.Label</div>
+                                    <div class="detail-value">
+                                        @if (field.Type == "child_table")
+                                        {
+                                            <div class="mt-2">
+                                                <Table DataSource="@(new List<object>())" Size="TableSize.Small" Bordered>
+                                                    @foreach(var col in (field.ChildTable?.Columns ?? new List<ChildTableColumn>()))
+                                                    {
+                                                        <PropertyColumn Property="x => x.ToString()" Title="@col.Header" />
+                                                    }
+                                                </Table>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            @((_formData.ContainsKey(field.Id) && !string.IsNullOrEmpty(_formData[field.Id])) ? _formData[field.Id] : "---")
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                @* CHẾ ĐỘ NHẬP LIỆU *@
+                                <div class="form-field-wrapper">
+                                    <label class="form-field-label">
+                                        @field.Label
+                                        @if (field.Validation?.IsRequired == true)
+                                        {
+                                            <span class="required-star">*</span>
+                                        }
+                                    </label>
+                                    
+                                    <div class="field-control">
+                                        @switch (field.Type)
+                                        {
+                                            case "textbox":
+                                                <Input Placeholder="@field.Placeholder" Disabled="@field.IsReadonly" @bind-Value="@_formData[field.Id]" @bind-Value:after="() => EvaluateRules(field.Id)" Size="@InputSize.Large" />
+                                                break;
+                                            case "textarea":
+                                                <TextArea Placeholder="@field.Placeholder" Disabled="@field.IsReadonly" Rows="3" @bind-Value="@_formData[field.Id]" @bind-Value:after="() => EvaluateRules(field.Id)" />
+                                                break;
+                                            case "number":
+                                                <AntDesign.InputNumber TValue="double?" Placeholder="@field.Placeholder" Disabled="@field.IsReadonly" Style="width:100%;" @bind-Value="@_formNumbers[field.Id]" @bind-Value:after="() => EvaluateRules(field.Id)" Size="@InputSize.Large" />
+                                                break;
+                                            case "combobox":
+                                                <Select TValue="string" TItemValue="string" TItem="DataSourceOption" 
+                                                        Placeholder="@field.Placeholder"
+                                                        Disabled="@field.IsReadonly"
+                                                        DataSource="@(field.DataSource?.Options ?? new List<DataSourceOption>())"
+                                                        ValueName="@nameof(DataSourceOption.Value)"
+                                                        LabelName="@nameof(DataSourceOption.Text)"
+                                                        Value="@_formData[field.Id]"
+                                                        ValueChanged="@((string v) => { _formData[field.Id] = v ?? string.Empty; EvaluateRules(field.Id); })"
+                                                        Size="@InputSize.Large" />
+                                                break;
+                                            case "datetime":
+                                                <DatePicker TValue="DateTime?" Style="width:100%;" 
+                                                            Disabled="@field.IsReadonly" 
+                                                            Placeholder="@field.Placeholder" 
+                                                            Value="@_formDates[field.Id]"
+                                                            ValueChanged="@((DateTime? v) => { _formDates[field.Id] = v; _formData[field.Id] = v?.ToString("yyyy-MM-ddTHH:mm:ss") ?? ""; EvaluateRules(field.Id); })"
+                                                            Size="@InputSize.Large" />
+                                                break;
+                                            case "checkbox":
+                                                <Checkbox Checked="@GetBoolValue(field.Id)" CheckedChanged="@((bool v) => SetBoolValue(field.Id, v))">@field.Placeholder</Checkbox>
+                                                break;
+                                            case "file_upload":
+                                                <Upload Action="https://www.mocky.io/v2/5cc8019d300000980a055e76" Name="files">
+                                                    <Button Icon="upload" Block>@(field.Placeholder ?? "Chọn file đính kèm...")</Button>
+                                                </Upload>
+                                                break;
+                                            case "child_table":
+                                                <div class="p-3 border rounded" style="background: #fafafa;">
+                                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                                        <span style="font-weight: 600; font-size: 13px;">@(field.ChildTable?.PopupTitle ?? "Bảng dữ liệu con")</span>
+                                                        <Button Size="@ButtonSize.Small" Type="@ButtonType.Primary" Ghost Icon="plus">@(field.ChildTable?.AddButtonText ?? "Thêm mới")</Button>
+                                                    </div>
+                                                    <Table DataSource="@(new List<object>())" Size="TableSize.Small" Bordered>
+                                                        @foreach(var col in (field.ChildTable?.Columns ?? new List<ChildTableColumn>()))
+                                                        {
+                                                            <PropertyColumn Property="x => x.ToString()" Title="@col.Header" />
+                                                        }
+                                                    </Table>
+                                                </div>
+                                                break;
+                                            default:
+                                                <div class="text-muted small italic">Loại trường [@field.Type] không hỗ trợ xem trước.</div>
+                                                break;
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    private FakeFormTemplate? _templateRecord;
+    private FormDefinition? CurrentTemplate;
+    private bool _isLoading = true;
+    private bool _isDetailView = false; // Mặc định là chế độ nhập liệu
+    private Dictionary<string, string> _formData = new();
+    private Dictionary<string, double?> _formNumbers = new();
+    private Dictionary<string, bool> _formBools = new();
+    private Dictionary<string, DateTime?> _formDates = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _templateRecord = await FakeFormService.GetByIdAsync(Id);
+        if (_templateRecord != null && !string.IsNullOrWhiteSpace(_templateRecord.FormDefinitionJson))
+        {
+            try
+            {
+                CurrentTemplate = JsonSerializer.Deserialize<FormDefinition>(_templateRecord.FormDefinitionJson);
+                if (CurrentTemplate?.Fields != null)
+                {
+                    foreach (var f in CurrentTemplate.Fields)
+                    {
+                        string defaultStr = "";
+                        if (f.DefaultValue != null)
+                        {
+                            if (f.DefaultValue is JsonElement je)
+                            {
+                                if (je.ValueKind == JsonValueKind.String) defaultStr = je.GetString() ?? "";
+                                else defaultStr = je.ToString();
+                            }
+                            else
+                            {
+                                defaultStr = Convert.ToString(f.DefaultValue) ?? "";
+                            }
+                        }
+
+                        if (!_formData.ContainsKey(f.Id)) _formData[f.Id] = defaultStr;
+                        
+                        if (f.Type == "number" && !_formNumbers.ContainsKey(f.Id))
+                        {
+                            if (double.TryParse(defaultStr, out double dVal)) _formNumbers[f.Id] = dVal;
+                            else _formNumbers[f.Id] = null;
+                        }
+                        
+                        if (f.Type == "checkbox" && !_formBools.ContainsKey(f.Id))
+                        {
+                            bool isTrue = string.Equals(defaultStr, "true", StringComparison.OrdinalIgnoreCase) || defaultStr == "1";
+                            _formBools[f.Id] = isTrue;
+                            if (isTrue)
+                            {
+                                _formData[f.Id] = "true";
+                            }
+                        }
+
+                        if (f.Type == "datetime" && !_formDates.ContainsKey(f.Id))
+                        {
+                            if (DateTime.TryParse(defaultStr, out DateTime dtVal)) _formDates[f.Id] = dtVal;
+                            else _formDates[f.Id] = null;
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+        _isLoading = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender && CurrentTemplate != null && CurrentTemplate.Fields != null)
+        {
+            // Initialize GridStack in static mode for preview
+            await JSRuntime.InvokeVoidAsync("dynamicFormDesigner.initPreview", "preview-grid-container");
+        }
+    }
+
+    private bool GetBoolValue(string id) => _formBools.TryGetValue(id, out var val) && val;
+    private void SetBoolValue(string id, bool val)
+    {
+        _formBools[id] = val;
+        _formData[id] = val.ToString().ToLower();
+        EvaluateRules(id);
+    }
+
+    #region Rule Engine
+
+    private void EvaluateRules(string changedFieldId)
+    {
+        if (CurrentTemplate?.Rules == null || !CurrentTemplate.Rules.Any()) return;
+
+        foreach (var rule in CurrentTemplate.Rules.Where(r => r.Trigger == "change"))
+        {
+            if (rule.When == null) continue;
+
+            // Kiểm tra xem rule này có phụ thuộc vào trường vừa thay đổi (changedFieldId) hay không
+            bool dependsOnChangedField = false;
+            if (rule.When.All != null && rule.When.All.Any(c => c.Field == changedFieldId)) dependsOnChangedField = true;
+            if (rule.When.Any != null && rule.When.Any.Any(c => c.Field == changedFieldId)) dependsOnChangedField = true;
+
+            // Nếu rule không liên quan đến trường vừa thay đổi, bỏ qua không chạy lại để tránh ghi đè dữ liệu
+            if (!dependsOnChangedField) continue;
+
+            bool conditionMet = false;
+            
+            // Logic ALL: Tất cả điều kiện phải đúng
+            bool allMet = true;
+            if (rule.When.All != null)
+            {
+                foreach (var cond in rule.When.All)
+                {
+                    if (!CheckCondition(cond))
+                    {
+                        allMet = false;
+                        break;
+                    }
+                }
+            }
+
+            // Logic ANY: Chỉ cần 1 điều kiện đúng
+            bool anyMet = rule.When.Any == null || rule.When.Any.Count == 0;
+            if (rule.When.Any != null)
+            {
+                foreach (var cond in rule.When.Any)
+                {
+                    if (CheckCondition(cond))
+                    {
+                        anyMet = true;
+                        break;
+                    }
+                }
+            }
+
+            conditionMet = allMet && anyMet;
+
+            if (conditionMet)
+            {
+                if (rule.Then != null)
+                {
+                    foreach (var action in rule.Then)
+                    {
+                        ExecuteAction(action);
+                    }
+                }
+            }
+        }
+
+        StateHasChanged();
+    }
+
+    private bool CheckCondition(RuleCondition cond)
+    {
+        // Lấy giá trị hiện tại của field trong điều kiện
+        string currentValue = "";
+        
+        // Ưu tiên lấy từ formNumbers nếu có (để so sánh số chính xác hơn nếu cần)
+        if (_formNumbers.ContainsKey(cond.Field) && _formNumbers[cond.Field].HasValue)
+            currentValue = _formNumbers[cond.Field].Value.ToString();
+        else if (_formData.ContainsKey(cond.Field))
+            currentValue = _formData[cond.Field];
+
+        var targetValue = cond.Value?.ToString() ?? "";
+
+        return cond.Op switch
+        {
+            "eq" => currentValue == targetValue,
+            "ne" => currentValue != targetValue,
+            _ => false
+        };
+    }
+
+    private void ExecuteAction(RuleAction action)
+    {
+        if (string.IsNullOrEmpty(action.Field)) return;
+
+        switch (action.Action)
+        {
+            case "set_value":
+                var valStr = action.Value?.ToString() ?? "";
+                bool isTargetNull = string.IsNullOrEmpty(valStr) || valStr.ToLower() == "null";
+
+                // 1. Cập nhật dữ liệu dạng chuỗi
+                _formData[action.Field] = isTargetNull ? "" : valStr;
+
+                // 2. Cập nhật dữ liệu dạng số (nếu field này là kiểu số)
+                if (_formNumbers.ContainsKey(action.Field))
+                {
+                    if (isTargetNull)
+                    {
+                        _formNumbers[action.Field] = null;
+                    }
+                    else if (double.TryParse(valStr, out double dVal))
+                    {
+                        _formNumbers[action.Field] = dVal;
+                    }
+                    else
+                    {
+                        _formNumbers[action.Field] = null; // Giá trị không hợp lệ -> xóa
+                    }
+                }
+                
+                // 3. Cập nhật dữ liệu dạng logic (nếu field này là kiểu checkbox)
+                if (_formBools.ContainsKey(action.Field))
+                {
+                    if (isTargetNull)
+                    {
+                        _formBools[action.Field] = false;
+                    }
+                    else if (bool.TryParse(valStr, out bool bVal))
+                    {
+                        _formBools[action.Field] = bVal;
+                    }
+                }
+                break;
+
+            case "clear_value":
+                _formData[action.Field] = "";
+                if (_formNumbers.ContainsKey(action.Field)) _formNumbers[action.Field] = null;
+                if (_formBools.ContainsKey(action.Field)) _formBools[action.Field] = false;
+                if (_formDates.ContainsKey(action.Field)) _formDates[action.Field] = null;
+                break;
+        }
+    }
+
+    #endregion
+
+    private void OnSubmit()
+    {
+        // Demo submit
+        Console.WriteLine(JsonSerializer.Serialize(_formData));
+    }
+}

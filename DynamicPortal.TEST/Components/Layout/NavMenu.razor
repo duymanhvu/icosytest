@@ -1,0 +1,115 @@
+@using AntDesign
+@inject NavigationManager Navigation
+
+<Menu Mode="MenuMode.Inline" Theme="MenuTheme.Light" DefaultSelectedKeys="@(new[] { _activeKey })" Style="border: none;">
+    <MenuItem Key="dashboard" RouterLink="/" RouterMatch="NavLinkMatch.All">
+        <Icon Type="dashboard" />
+        <span>Dashboard</span>
+    </MenuItem>
+
+    <SubMenu Key="system" Title="Quản trị hệ thống">
+        <TitleTemplate>
+            <span><Icon Type="setting" /><span>Quản trị hệ thống</span></span>
+        </TitleTemplate>
+        <ChildContent>
+            <MenuItem Key="users">Người dùng</MenuItem>
+            <MenuItem Key="roles">Vai trò & Quyền</MenuItem>
+        </ChildContent>
+    </SubMenu>
+
+    <SubMenu Key="issuer" Title="Tổ chức phát hành">
+        <TitleTemplate>
+            <span><Icon Type="bank" /><span>Tổ chức phát hành</span></span>
+        </TitleTemplate>
+        <ChildContent>
+            <MenuItem Key="issuer_history">Hồ sơ thực hiện quyền</MenuItem>
+            <MenuItem Key="issuer_transfer">Hồ sơ chuyển quyền sở hữu</MenuItem>
+            <MenuItem Key="issuer_adjust">Hồ sơ điều chỉnh thông tin</MenuItem>
+        </ChildContent>
+    </SubMenu>
+
+    <SubMenu Key="forms" Title="Quản lý biểu mẫu">
+        <TitleTemplate>
+            <span><Icon Type="form" /><span>Quản lý biểu mẫu</span></span>
+        </TitleTemplate>
+        <ChildContent>
+            <MenuItem Key="issuer_forms" RouterLink="/admin/forms" Class="pointer-item">
+                <span>Thiết kế Form động</span>
+                <Badge Dot Offset="@((5, -10))" Style="margin-left: 8px;" />
+            </MenuItem>
+            <MenuItem Key="form_categories" RouterLink="/admin/categories" Class="pointer-item">Danh mục loại form</MenuItem>
+        </ChildContent>
+    </SubMenu>
+
+    <SubMenu Key="report" Title="Báo cáo & Tra cứu">
+        <TitleTemplate>
+            <span><Icon Type="line-chart" /><span>Báo cáo & Tra cứu</span></span>
+        </TitleTemplate>
+        <ChildContent>
+            <MenuItem Key="report_daily" Class="pointer-item">Báo cáo hàng ngày</MenuItem>
+            <MenuItem Key="report_monthly" Class="pointer-item">Báo cáo tháng</MenuItem>
+        </ChildContent>
+    </SubMenu>
+
+    <MenuItem Key="news" Class="pointer-item">
+        <Icon Type="read" />
+        <span>Quản trị tin tức</span>
+    </MenuItem>
+</Menu>
+
+@code {
+    private string _activeKey = "dashboard";
+
+    protected override void OnInitialized()
+    {
+        UpdateActiveKey();
+        Navigation.LocationChanged += HandleLocationChanged;
+    }
+
+    private void HandleLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        UpdateActiveKey();
+        StateHasChanged();
+    }
+
+    private void UpdateActiveKey()
+    {
+        var uri = Navigation.Uri;
+        if (uri.Contains("/admin/forms")) _activeKey = "issuer_forms";
+        else if (uri.EndsWith("/") || uri.EndsWith(":9898")) _activeKey = "dashboard";
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= HandleLocationChanged;
+    }
+}
+
+<style>
+    .pointer-item {
+        cursor: pointer !important;
+    }
+
+    .ant-menu-item:hover, .ant-menu-submenu-title:hover {
+        color: #1890ff !important;
+        background-color: #f0f7ff !important;
+    }
+
+    .ant-menu-item-selected {
+        background-color: #e6f7ff !important;
+        font-weight: 600;
+        border-right: 3px solid #1890ff;
+    }
+
+    .ant-menu-inline .ant-menu-item, 
+    .ant-menu-inline .ant-menu-submenu-title {
+        height: 45px;
+        line-height: 45px;
+        margin-top: 4px;
+        margin-bottom: 4px;
+        border-radius: 4px;
+        margin-left: 8px;
+        margin-right: 8px;
+        width: calc(100% - 16px);
+    }
+</style>

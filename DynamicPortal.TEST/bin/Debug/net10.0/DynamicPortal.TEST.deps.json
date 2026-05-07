@@ -1,0 +1,59 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "DynamicPortal.TEST/1.0.0": {
+        "dependencies": {
+          "AntDesign": "1.6.1"
+        },
+        "runtime": {
+          "DynamicPortal.TEST.dll": {}
+        }
+      },
+      "AntDesign/1.6.1": {
+        "dependencies": {
+          "OneOf": "3.0.271"
+        },
+        "runtime": {
+          "lib/net10.0/AntDesign.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "OneOf/3.0.271": {
+        "runtime": {
+          "lib/netstandard2.0/OneOf.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "DynamicPortal.TEST/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "AntDesign/1.6.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-gxli2n+NsvH2iEG8qfhR9w/v6RuAqMohkS7Xnm+WjaRFFzsDff0Frh/uQTHJrWeBCt3n9EJyl/K1LFbzCBK1ig==",
+      "path": "antdesign/1.6.1",
+      "hashPath": "antdesign.1.6.1.nupkg.sha512"
+    },
+    "OneOf/3.0.271": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-pqpqeK8xQGggExhr4tesVgJkjdn+9HQAO0QgrYV2hFjE3y90okzk1kQMntMiUOGfV7FrCUfKPaVvPBD4IANqKg==",
+      "path": "oneof/3.0.271",
+      "hashPath": "oneof.3.0.271.nupkg.sha512"
+    }
+  }
+}

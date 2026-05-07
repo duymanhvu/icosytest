@@ -1,0 +1,160 @@
+@page "/admin/forms"
+@rendermode InteractiveServer
+@using DynamicPortal.TEST.Models
+@using DynamicPortal.TEST.Services
+@using AntDesign
+@inject IFakeFormService FakeFormService
+@inject NavigationManager Navigation
+@inject AntDesign.MessageService MessageService
+
+<PageTitle>Quản lý biểu mẫu (Forms) - Admin</PageTitle>
+
+<div class="admin-page-container">
+    <div class="compact-header-row mb-3">
+        <div class="title-section">
+            <div class="blue-bar"></div>
+            <div>
+                <h3 class="page-title">Quản lý biểu mẫu (Forms)</h3>
+                <div class="text-muted mt-1" style="font-size: 11px;">Thiết kế và cấu hình các mẫu form động lưu vào LocalStorage.</div>
+            </div>
+        </div>
+        
+        <div class="filter-section">
+            <div class="action-buttons">
+                <Button Type="@ButtonType.Primary" Icon="plus" OnClick="OpenCreatePage">Thiết kế form mới</Button>
+            </div>
+        </div>
+    </div>
+
+    <div class="data-table-section">
+        <Table DataSource="@_templates" Loading="@_isLoading" RowKey="x => x.Id.ToString()" Size="TableSize.Small">
+            <PropertyColumn Property="x => x.Id" Title="ID" Width="100px" Align="@ColumnAlign.Center">
+                <span class="badge bg-light text-dark border">@context.Id.ToString().Substring(0, 8)</span>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.TemplateName" Title="Tên mẫu form" Sortable>
+                <strong>@context.TemplateName</strong>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.Version" Title="Phiên bản" Width="100px">
+                <code>@(string.IsNullOrWhiteSpace(context.Version) ? "-" : context.Version)</code>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.IsActive" Title="Trạng thái" Width="120px">
+                <div class="status-wrapper">
+                    <Badge Status="@(context.IsActive ? BadgeStatus.Success : BadgeStatus.Default)" />
+                    <span class="status-text @(context.IsActive ? "active text-success" : "inactive text-secondary")">
+                        @(context.IsActive ? "Kích hoạt" : "Tạm ngắt")
+                    </span>
+                </div>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.CreatedDate" Title="Ngày tạo" Sortable Width="150px">
+                <span class="text-muted">@context.CreatedDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+            </PropertyColumn>
+            <ActionColumn Title="Hành động" Width="300px" Align="@ColumnAlign.Right">
+                <Space Size="@SpaceSize.Small">
+                    <SpaceItem>
+                        <Tooltip Title="Xem chi tiết">
+                            <Button Type="@ButtonType.Default" Size="@ButtonSize.Small" OnClick="@(() => Navigation.NavigateTo($"/admin/forms/edit/{context.Id}"))" Icon="eye" />
+                        </Tooltip>
+                    </SpaceItem>
+                    <SpaceItem>
+                        <Tooltip Title="Chỉnh sửa cấu trúc">
+                            <Button Type="@ButtonType.Primary" Ghost Size="@ButtonSize.Small" OnClick="@(() => Navigation.NavigateTo($"/admin/forms/edit/{context.Id}"))" Icon="edit" />
+                        </Tooltip>
+                    </SpaceItem>
+                    <SpaceItem>
+                        <Tooltip Title="Thiết kế giao diện (Designer)">
+                            <Button Type="@ButtonType.Default" Size="@ButtonSize.Small" class="text-warning border-warning" OnClick="@(() => Navigation.NavigateTo($"/admin/fake-form-designer/{context.Id}"))" Icon="form" />
+                        </Tooltip>
+                    </SpaceItem>
+                    <SpaceItem>
+                        <Tooltip Title="Xem báo cáo dữ liệu (Demo)">
+                            <Button Type="@ButtonType.Default" Size="@ButtonSize.Small" class="text-info border-info" Icon="bar-chart" />
+                        </Tooltip>
+                    </SpaceItem>
+                    <SpaceItem>
+                        <Tooltip Title="Mở link form (Demo)">
+                            <Button Type="@ButtonType.Default" Size="@ButtonSize.Small" class="text-success border-success" Icon="link" />
+                        </Tooltip>
+                    </SpaceItem>
+                    <SpaceItem>
+                        <Popconfirm Title="Xóa mẫu form này? Hành động này không thể hoàn tác." OnConfirm="() => DeleteTemplate(context.Id)" OkText="Xóa" CancelText="Hủy">
+                            <Tooltip Title="Xóa">
+                                <Button Danger Size="@ButtonSize.Small" Icon="delete" />
+                            </Tooltip>
+                        </Popconfirm>
+                    </SpaceItem>
+                </Space>
+            </ActionColumn>
+        </Table>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(_statusMessage))
+{
+    <div class="mt-3">
+        <Alert Type="@(Enum.Parse<AlertType>(_statusCss, true))" Message="@_statusMessage" Closable />
+    </div>
+}
+
+@code {
+    private List<FakeFormTemplate> _templates = new();
+    private bool _isLoading = true;
+    private string? _statusMessage;
+    private string _statusCss = "info";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadTemplates();
+        }
+    }
+
+    private async Task LoadTemplates()
+    {
+        _isLoading = true;
+        StateHasChanged();
+        try
+        {
+            _templates = await FakeFormService.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            _statusCss = "error";
+            _statusMessage = $"Không thể tải danh sách form: {ex.Message}";
+        }
+        finally
+        {
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task DeleteTemplate(Guid id)
+    {
+        try
+        {
+            var deleted = await FakeFormService.DeleteAsync(id);
+            if (deleted)
+            {
+                _statusCss = "success";
+                _statusMessage = $"Đã xóa mẫu form.";
+                await LoadTemplates();
+            }
+            else
+            {
+                _statusCss = "warning";
+                _statusMessage = $"Không tìm thấy form.";
+            }
+        }
+        catch (Exception ex)
+        {
+            _statusCss = "error";
+            _statusMessage = $"Lỗi xóa form: {ex.Message}";
+        }
+    }
+
+    private void OpenCreatePage()
+    {
+        Navigation.NavigateTo("/admin/forms/create");
+    }
+}

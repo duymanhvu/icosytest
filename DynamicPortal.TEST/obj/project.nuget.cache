@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "BcpeZKBjCBA=",
+  "success": true,
+  "projectFilePath": "D:\\BLAZORICOSYTEST\\DynamicPortal.TEST\\DynamicPortal.TEST.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\duymanhvu\\.nuget\\packages\\antdesign\\1.6.1\\antdesign.1.6.1.nupkg.sha512",
+    "C:\\Users\\duymanhvu\\.nuget\\packages\\microsoft.aspnetcore.app.internal.assets\\10.0.7\\microsoft.aspnetcore.app.internal.assets.10.0.7.nupkg.sha512",
+    "C:\\Users\\duymanhvu\\.nuget\\packages\\oneof\\3.0.271\\oneof.3.0.271.nupkg.sha512"
+  ],
+  "logs": []
+}

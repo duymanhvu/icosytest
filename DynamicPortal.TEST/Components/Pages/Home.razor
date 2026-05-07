@@ -1,0 +1,97 @@
+@page "/"
+@using AntDesign
+
+<div class="dashboard-page">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0" style="color: #002140;">Dashboard</h3>
+        <RangePicker TValue="DateTime?[]" Size="@InputSize.Large" />
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <Card Class="stat-card" Bordered="false">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small">TỔNG HỒ SƠ</div>
+                        <h2 class="mt-2 fw-bold">1,284</h2>
+                        <div class="text-success small mt-1"><Icon Type="arrow-up" /> 12% so với tháng trước</div>
+                    </div>
+                    <Avatar Icon="file-text" Style="@("background-color: #e6f7ff; color: #1890ff;")" Size="@AvatarSize.Large" />
+                </div>
+            </Card>
+        </div>
+        <div class="col-md-3">
+            <Card Class="stat-card" Bordered="false">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small">ĐANG XỬ LÝ</div>
+                        <h2 class="mt-2 fw-bold">354</h2>
+                        <div class="text-warning small mt-1"><Icon Type="sync" Spin /> 5 hồ sơ mới</div>
+                    </div>
+                    <Avatar Icon="loading" Style="@("background-color: #fff7e6; color: #fa8c16;")" Size="@AvatarSize.Large" />
+                </div>
+            </Card>
+        </div>
+        <div class="col-md-3">
+            <Card Class="stat-card" Bordered="false">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small">ĐÃ HOÀN THÀNH</div>
+                        <h2 class="mt-2 fw-bold">892</h2>
+                        <div class="text-success small mt-1"><Icon Type="check-circle" /> Tăng 8%</div>
+                    </div>
+                    <Avatar Icon="check" Style="@("background-color: #f6ffed; color: #52c41a;")" Size="@AvatarSize.Large" />
+                </div>
+            </Card>
+        </div>
+        <div class="col-md-3">
+            <Card Class="stat-card" Bordered="false">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small">CẦN BỔ SUNG</div>
+                        <h2 class="mt-2 fw-bold">38</h2>
+                        <div class="text-danger small mt-1"><Icon Type="warning" /> Cần xử lý ngay</div>
+                    </div>
+                    <Avatar Icon="exception" Style="@("background-color: #fff1f0; color: #ff4d4f;")" Size="@AvatarSize.Large" />
+                </div>
+            </Card>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-8">
+            <Card Title="Biểu đồ thống kê hồ sơ" Bordered="false" Class="shadow-sm">
+                <Extra>
+                    <Button Type="@ButtonType.Link">Xem chi tiết</Button>
+                </Extra>
+                <ChildContent>
+                    <div style="height: 300px; display: flex; align-items: center; justify-content: center; background: #fafafa; border: 1px dashed #d9d9d9; border-radius: 4px;">
+                        <span class="text-muted italic">Khu vực hiển thị Chart (AntDesign Chart)</span>
+                    </div>
+                </ChildContent>
+            </Card>
+        </div>
+        <div class="col-md-4">
+            <Card Title="Hoạt động gần đây" Bordered="false" Class="shadow-sm">
+                <Timeline>
+                    <TimelineItem Color="@("green")">Nguyễn Văn A đã phê duyệt hồ sơ #1284</TimelineItem>
+                    <TimelineItem Color="@("blue")">Hồ sơ #1290 đã được gửi từ TCPH</TimelineItem>
+                    <TimelineItem Color="@("red")">Lỗi kết nối API MinIO lúc 14:30</TimelineItem>
+                    <TimelineItem>Người dùng mới 'Trần Thị B' đã đăng ký</TimelineItem>
+                </Timeline>
+            </Card>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stat-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+</style>
