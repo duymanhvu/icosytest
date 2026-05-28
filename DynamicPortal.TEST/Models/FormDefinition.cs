@@ -26,7 +26,7 @@ namespace DynamicPortal.TEST.Models
         public string Id { get; set; } = string.Empty;
 
         [JsonPropertyName("type")]
-        public string Type { get; set; } = string.Empty; // textbox, number, datetime, combobox, textarea, checkbox, file_upload, child_table
+        public string Type { get; set; } = string.Empty; // textbox, number, datetime, combobox, textarea, checkbox, file_upload
 
         [JsonPropertyName("label")]
         public string Label { get; set; } = string.Empty;
@@ -61,48 +61,9 @@ namespace DynamicPortal.TEST.Models
         [JsonPropertyName("file_upload")]
         public FieldFileUploadConfig? FileUpload { get; set; }
 
-        [JsonPropertyName("child_table")]
-        public ChildTableConfig? ChildTable { get; set; }
+        
     }
 
-    public class ChildTableConfig
-    {
-        [JsonPropertyName("columns")]
-        public List<ChildTableColumn> Columns { get; set; } = new List<ChildTableColumn>();
-
-        [JsonPropertyName("fields")]
-        public List<DynamicFormField> Fields { get; set; } = new List<DynamicFormField>();
-
-        [JsonPropertyName("min_rows")]
-        public int MinRows { get; set; }
-
-        [JsonPropertyName("max_rows")]
-        public int? MaxRows { get; set; }
-
-        [JsonPropertyName("allow_add")]
-        public bool AllowAdd { get; set; } = true;
-
-        [JsonPropertyName("allow_edit")]
-        public bool AllowEdit { get; set; } = true;
-
-        [JsonPropertyName("allow_delete")]
-        public bool AllowDelete { get; set; } = true;
-
-        [JsonPropertyName("add_button_text")]
-        public string AddButtonText { get; set; } = "Them dong";
-
-        [JsonPropertyName("popup_title")]
-        public string PopupTitle { get; set; } = "Nhap du lieu";
-    }
-
-    public class ChildTableColumn
-    {
-        [JsonPropertyName("field_id")]
-        public string FieldId { get; set; } = string.Empty;
-
-        [JsonPropertyName("header")]
-        public string Header { get; set; } = string.Empty;
-    }
 
     /// <summary>
     /// Cấu hình cho field kiểu file_upload: định dạng chấp nhận, kích thước, số lượng file

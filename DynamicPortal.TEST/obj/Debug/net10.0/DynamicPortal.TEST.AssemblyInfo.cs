@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DynamicPortal.TEST")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9cf412fcc63384088ca434efe9ab0ad5be4cc79a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ee6750771caee8fcd132dc9d67cd57f017bbb1af")]
 [assembly: System.Reflection.AssemblyProductAttribute("DynamicPortal.TEST")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DynamicPortal.TEST")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

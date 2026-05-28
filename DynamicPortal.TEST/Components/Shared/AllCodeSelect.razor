@@ -1,0 +1,92 @@
+@inject DynamicPortal.TEST.State.CatalogState CatalogState
+
+<div>
+    @if (_isLoading)
+    {
+        <LoadingState Message="Đang tải danh mục..." />
+    }
+    else if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <ErrorState Message="@_error" OnRetry="LoadAsync" />
+    }
+    else
+    {
+        @if (Searchable)
+        {
+            <input class="mb-2 w-full rounded border border-slate-300 px-3 py-1.5 text-sm" placeholder="Tìm kiếm..." value="@_search" @oninput="OnSearchChanged" disabled="@Disabled" />
+        }
+        <select class="w-full rounded border border-slate-300 px-3 py-1.5 text-sm" value="@Value" @onchange="OnValueChanged" disabled="@(Disabled || Readonly)">
+            @if (!string.IsNullOrWhiteSpace(Placeholder))
+            {
+                <option value="">@Placeholder</option>
+            }
+            @foreach (var item in FilteredItems)
+            {
+                <option value="@item.CdVal">@item.Content</option>
+            }
+        </select>
+    }
+</div>
+
+@code {
+    private bool _isLoading = true;
+    private string? _error;
+    private string _search = string.Empty;
+    private IReadOnlyList<DynamicPortal.TEST.DTOs.AllCodeItemDto> _items = Array.Empty<DynamicPortal.TEST.DTOs.AllCodeItemDto>();
+
+    [Parameter, EditorRequired] public string CdName { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public string CdType { get; set; } = string.Empty;
+
+    [Parameter] public string? Value { get; set; }
+
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+
+    [Parameter] public string? Placeholder { get; set; } = "-- Chọn --";
+
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public bool Readonly { get; set; }
+
+    [Parameter] public bool Searchable { get; set; }
+
+    private IEnumerable<DynamicPortal.TEST.DTOs.AllCodeItemDto> FilteredItems => string.IsNullOrWhiteSpace(_search)
+        ? _items
+        : _items.Where(x => x.Content.Contains(_search, StringComparison.OrdinalIgnoreCase)
+            || x.CdVal.Contains(_search, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        _error = null;
+        try
+        {
+            await CatalogState.EnsureLoadedAsync();
+            _items = CatalogState.GetAllCodes(CdName, CdType);
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task OnValueChanged(ChangeEventArgs args)
+    {
+        Value = args.Value?.ToString();
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private void OnSearchChanged(ChangeEventArgs args)
+    {
+        _search = args.Value?.ToString() ?? string.Empty;
+    }
+}

@@ -1,0 +1,34 @@
+@if (Open)
+{
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+        <div class="w-full max-w-2xl rounded bg-white shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+                <h2 class="text-base font-bold text-slate-800">@Title</h2>
+                <button type="button" class="rounded p-1 text-slate-500 hover:bg-slate-100" @onclick="Close">×</button>
+            </div>
+            <div class="p-4">@ChildContent</div>
+            @if (Footer is not null)
+            {
+                <div class="flex justify-end gap-2 border-t border-slate-200 px-4 py-3">@Footer</div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Open { get; set; }
+
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+    [Parameter] public string Title { get; set; } = string.Empty;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public RenderFragment? Footer { get; set; }
+
+    private async Task Close()
+    {
+        Open = false;
+        await OpenChanged.InvokeAsync(false);
+    }
+}

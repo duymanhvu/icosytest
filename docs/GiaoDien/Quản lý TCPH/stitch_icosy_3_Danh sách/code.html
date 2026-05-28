@@ -1,0 +1,299 @@
+<!DOCTYPE html><html lang="vi" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Quản lý Tổ chức phát hành - ICOSY ADMIN</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary-ink": "#004085",
+                        "active-amber": "#F39200",
+                        "navy-deep": "#001B3F",
+                        "bg-surface": "#FFFFFF",
+                        "text-heading": "#111827",
+                        "bg-canvas": "#F5F7FB",
+                        "status-error": "#991B1B",
+                        "border-subtle": "#E2E8F0",
+                        "text-muted": "#64748B",
+                        "status-success": "#166534",
+                        "status-pending": "#0891B2"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .table-sticky-header th { position: sticky; top: 0; z-index: 10; }
+        tr:nth-child(even) { background-color: #FAFCFE; }
+        .icon-hover-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; transition: all 0.2s; }
+        .icon-hover-btn:hover { background-color: rgba(0, 64, 133, 0.1); color: #004085; }
+    </style>
+</head>
+<body class="bg-bg-canvas font-sans text-gray-800 antialiased flex h-screen overflow-hidden">
+<!-- Sidebar -->
+<aside class="w-[240px] bg-[#F8FAFC] border-r border-border-subtle flex flex-col h-full flex-shrink-0">
+<!-- Sidebar Header -->
+<div class="h-[72px] flex items-center px-4 border-b border-border-subtle bg-primary-ink/5 space-x-2">
+<div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center">
+<i class="fa-solid fa-layer-group text-primary-ink"></i>
+</div>
+<span class="font-bold text-lg text-primary-ink tracking-wide">ICOSY ADMIN</span>
+</div>
+<!-- Navigation Menu -->
+<nav class="flex-1 overflow-y-auto py-4 no-scrollbar space-y-1">
+<a class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-50 transition-colors" href="#">
+<i class="fa-solid fa-border-all w-5 text-center mr-3 text-sm"></i>
+<span class="text-[13px] font-medium">Dashboard</span>
+</a>
+<button class="w-full flex items-center justify-between px-4 py-2 text-gray-600 hover:bg-gray-50">
+<span class="flex items-center">
+<i class="fa-solid fa-gear w-5 text-center mr-3 text-sm"></i>
+<span class="text-[13px] font-medium">Quản trị hệ thống</span>
+</span>
+<i class="fa-solid fa-chevron-down text-[10px]"></i>
+</button>
+<button class="w-full flex items-center justify-between px-4 py-2 text-gray-600 hover:bg-gray-50">
+<span class="flex items-center">
+<i class="fa-regular fa-file-lines w-5 text-center mr-3 text-sm"></i>
+<span class="text-[13px] font-medium">Thông tin hồ sơ</span>
+</span>
+<i class="fa-solid fa-chevron-right text-[10px]"></i>
+</button>
+<!-- Active Menu Group -->
+<div class="space-y-1">
+<button class="w-full flex items-center justify-between px-4 py-2.5 bg-[#E8F1FF] text-primary-ink font-bold">
+<span class="flex items-center">
+<i class="fa-solid fa-building-columns w-5 text-center mr-3 text-sm"></i>
+<span class="text-[13px] font-bold">Tổ chức phát hành</span>
+</span>
+<i class="fa-solid fa-chevron-down text-[10px]"></i>
+</button>
+<div class="flex flex-col">
+<a class="py-2 pl-12 pr-4 text-gray-600 text-[12px] bg-white" href="#">DS CK chưa gán quyền</a>
+<a class="py-2 pl-12 pr-4 font-bold text-[12px] relative bg-white text-active-amber flex items-center" href="#">
+<span class="absolute left-9 w-1.5 h-1.5 bg-primary-ink rounded-full"></span>
+                        Quản lý TCPH
+                    </a>
+<a class="py-2 pl-12 pr-4 text-gray-600 text-[12px] bg-white" href="#">Thông tin gửi TCPH</a>
+<a class="py-2 pl-12 pr-4 text-gray-600 text-[12px] bg-white" href="#">Hồ sơ khác từ TCPH</a>
+<a class="py-2 pl-12 pr-4 text-gray-600 text-[12px] bg-white" href="#">Quản lý mã CK</a>
+<a class="py-2 pl-12 pr-4 text-gray-600 text-[12px] bg-white" href="#">Quản lý biểu phí</a>
+</div>
+</div>
+<button class="w-full flex items-center justify-between px-4 py-2 text-gray-600 hover:bg-gray-50">
+<span class="flex items-center">
+<i class="fa-solid fa-chart-line w-5 text-center mr-3 text-sm"></i>
+<span class="text-[13px] font-medium">Báo cáo &amp; Tra cứu</span>
+</span>
+<i class="fa-solid fa-chevron-down text-[10px]"></i>
+</button>
+<button class="w-full flex items-center justify-between px-4 py-2 text-gray-600 hover:bg-gray-50">
+<span class="flex items-center">
+<i class="fa-solid fa-newspaper w-5 text-center mr-3 text-sm"></i>
+<span class="text-[13px] font-medium">Quản trị tin tức</span>
+</span>
+<i class="fa-solid fa-chevron-down text-[10px]"></i>
+</button>
+</nav>
+<!-- Sidebar Footer -->
+<div class="p-4 border-t border-gray-100 bg-[#F8FAFC] flex items-center justify-between">
+<div class="flex items-center">
+<div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center mr-2">
+<i class="fa-solid fa-user text-gray-500 text-xs"></i>
+</div>
+<span class="text-[13px] font-semibold text-gray-700">Nguyễn Văn A</span>
+</div>
+<button class="text-gray-400 hover:text-gray-600 p-2 rounded-md hover:bg-gray-200">
+<i class="fa-solid fa-right-from-bracket text-sm"></i>
+</button>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+<!-- Top Header -->
+<header class="h-[72px] bg-primary-ink/5 flex items-center justify-between px-6 border-b border-border-subtle flex-shrink-0">
+<h1 class="text-xl text-primary-ink font-bold">Quản lý Tổ chức phát hành</h1>
+<div class="flex items-center space-x-4">
+<button class="relative p-2 text-gray-900">
+<i class="fa-solid fa-bell text-lg font-bold"></i>
+<span class="absolute top-1 right-1 w-4 h-4 bg-red-600 rounded-full text-[10px] text-white flex items-center justify-center font-bold">6</span>
+</button>
+<button class="flex items-center space-x-2 px-3 py-1.5 rounded-md hover:bg-gray-100 border border-transparent hover:border-border-subtle">
+<i class="fa-regular fa-calendar-check"></i>
+<span class="text-sm font-bold">Nhắc việc</span>
+<span class="w-5 h-5 bg-orange-600 text-white rounded-full text-xs flex items-center justify-center font-black">3</span>
+</button>
+</div>
+</header>
+<!-- Page Body -->
+<div class="flex-1 overflow-y-auto p-6 space-y-4">
+<!-- Breadcrumbs and Search -->
+<div class="flex items-center justify-between">
+<nav class="flex text-sm font-medium text-text-muted">
+<ol class="flex items-center space-x-2">
+<li class=""><a class="hover:text-primary-ink font-semibold" href="#">Tổ chức phát hành</a></li>
+<li><i class="fa-solid fa-chevron-right text-[8px] text-gray-900"></i></li>
+<li class=""><a class="hover:text-primary-ink font-semibold" href="#">Quản lý tổ chức phát hành</a></li>
+<li><i class="fa-solid fa-chevron-right text-[8px] text-gray-900"></i></li>
+<li class="text-gray-900 font-bold">Danh sách</li>
+</ol>
+</nav>
+<div class="relative w-80">
+<i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+<input class="bg-white border border-border-subtle text-gray-900 text-sm rounded-full focus:ring-4 focus:ring-primary-ink/10 focus:border-primary-ink block w-full pl-10 pr-4 h-[42px] outline-none" placeholder="Nhập mã phiên bản" type="text">
+</div>
+</div>
+<!-- Filter Section -->
+<div class="bg-white border border-border-subtle p-6 rounded-2xl grid grid-cols-4 gap-6 items-end">
+<div class="space-y-1.5">
+<label class="block text-[13px] font-semibold text-gray-700">Mã chứng khoán/ TCPH</label>
+<input class="w-full px-3 h-[42px] text-sm border border-border-subtle focus:border-primary-ink outline-none rounded-[10px]" placeholder="--Nhập mã CK/ TCPH--" type="text">
+</div>
+<div class="space-y-1.5">
+<label class="block text-[13px] font-semibold text-gray-700">Miền</label>
+<select class="w-full px-3 h-[42px] text-sm border border-border-subtle text-gray-400 focus:border-primary-ink outline-none rounded-[10px]">
+<option>--Chọn Miền--</option>
+</select>
+</div>
+<div class="space-y-1.5">
+<label class="block text-[13px] font-semibold text-gray-700">Tỉnh/TP</label>
+<select class="w-full px-3 h-[42px] text-sm border border-border-subtle text-gray-400 focus:border-primary-ink outline-none rounded-[10px]">
+<option>--Chọn Tỉnh/TP--</option>
+</select>
+</div>
+<button class="bg-primary-ink hover:bg-navy-deep text-white h-[42px] px-6 text-sm font-semibold flex items-center justify-center space-x-2 rounded-lg transition-colors">
+<span class="material-symbols-outlined text-lg">search</span>
+<span class="">Tìm kiếm</span>
+</button>
+</div>
+<!-- Action Bar -->
+<div class="flex justify-between items-center">
+<button class="bg-status-pending hover:opacity-90 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 shadow-sm">
+<span class="material-symbols-outlined text-lg">upload</span>
+<span class="">Import Excel</span>
+</button>
+<button class="bg-primary-ink hover:bg-navy-deep text-white px-8 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 shadow-sm transition-colors">
+<span class="material-symbols-outlined text-lg">add</span>
+<span class="">Thêm</span>
+</button>
+</div>
+<!-- Table Container -->
+<div class="bg-white border border-border-subtle flex flex-col flex-1 overflow-hidden rounded-2xl">
+<div class="flex-1 overflow-auto">
+<table class="w-full border-collapse text-left text-[13px] whitespace-nowrap">
+<thead class="table-sticky-header bg-border-subtle">
+<tr>
+<th class="p-4 text-center w-12 font-bold uppercase tracking-wider text-xs text-[#1A1C1E]">STT</th>
+<th class="p-4 font-bold uppercase tracking-wider text-xs text-[#1A1C1E]">Mã TCPH</th>
+<th class="p-4 font-bold uppercase tracking-wider text-xs text-[#1A1C1E]">Tên TCPH</th>
+<th class="p-4 font-bold uppercase tracking-wider text-xs text-[#1A1C1E]">Tên tiếng anh</th>
+<th class="p-4 font-bold uppercase tracking-wider text-xs text-[#1A1C1E]">Địa chỉ</th>
+<th class="p-4 font-bold uppercase tracking-wider text-xs text-[#1A1C1E]">Trạng thái</th>
+<th class="p-4 font-bold uppercase tracking-wider text-xs text-[#1A1C1E]">Ngày tạo</th>
+<th class="p-4 font-bold uppercase tracking-wider text-xs text-[#1A1C1E]">Miền</th>
+<th class="p-4 font-bold uppercase tracking-wider text-xs text-[#1A1C1E]">Tỉnh/TP</th>
+<th class="p-4 text-center font-bold uppercase tracking-wider text-xs text-[#1A1C1E]">Email</th>
+<th class="p-4 text-center font-bold uppercase tracking-wider text-xs text-[#1A1C1E]">Chức năng</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-gray-100">
+<!-- Row 1 -->
+<tr class="hover:bg-gray-50 h-[52px]">
+<td class="px-4 text-center text-gray-500">1</td>
+<td class="px-4 font-semibold text-gray-900">ABC</td>
+<td class="px-4">Công ty Cổ phần ABC</td>
+<td class="px-4">ABC Joint Stock Company</td>
+<td class="px-4">123 Nguyễn Huệ, Quận 1</td>
+<td class="px-4"><span class="text-status-success font-semibold">Hoạt động</span></td>
+<td class="px-4">10/01/2026</td>
+<td class="px-4">Miền Nam</td>
+<td class="px-4">TP. Hồ Chí Minh</td>
+<td class="px-4 text-center"><i class="fa-solid fa-check text-green-600"></i></td>
+<td class="px-4 text-center">
+<div class="flex items-center justify-center space-x-2">
+<button class="icon-hover-btn"><i class="fa-regular fa-eye"></i></button>
+<button class="icon-hover-btn"><i class="fa-regular fa-pen-to-square"></i></button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-gray-50 h-[52px]">
+<td class="px-4 text-center text-gray-500">2</td>
+<td class="px-4 font-semibold text-gray-900">XYZ</td>
+<td class="px-4">Tập đoàn Công nghệ XYZ</td>
+<td class="px-4">XYZ Tech Group</td>
+<td class="px-4">456 Duy Tân, Cầu Giấy</td>
+<td class="px-4"><span class="text-status-success font-semibold">Hoạt động</span></td>
+<td class="px-4">15/02/2026</td>
+<td class="px-4">Miền Bắc</td>
+<td class="px-4">Hà Nội</td>
+<td class="px-4 text-center"><i class="fa-solid fa-xmark text-status-error"></i></td>
+<td class="px-4 text-center">
+<div class="flex items-center justify-center space-x-2">
+<button class="icon-hover-btn"><i class="fa-regular fa-eye"></i></button>
+<button class="icon-hover-btn"><i class="fa-regular fa-pen-to-square"></i></button>
+</div>
+</td>
+</tr>
+<!-- Static rows simplified -->
+<tr class="hover:bg-gray-50 h-[52px]"><td class="px-4 text-center text-gray-500">3</td><td class="px-4 font-semibold text-gray-900">MBB</td><td class="px-4">Ngân hàng TMCP Quân Đội</td><td class="px-4">Military Commercial JSB</td><td class="px-4">Số 21 Cát Linh, Đống Đa</td><td class="px-4"><span class="text-status-success font-semibold">Hoạt động</span></td><td class="px-4">20/03/2026</td><td class="px-4">Miền Bắc</td><td class="px-4">Hà Nội</td><td class="px-4 text-center"><i class="fa-solid fa-check text-green-600"></i></td><td class="px-4 text-center"><div class="flex justify-center space-x-2"><button class="icon-hover-btn"><i class="fa-regular fa-eye"></i></button><button class="icon-hover-btn"><i class="fa-regular fa-pen-to-square"></i></button></div></td></tr>
+<tr class="hover:bg-gray-50 h-[52px]"><td class="px-4 text-center text-gray-500">4</td><td class="px-4 font-semibold text-gray-900">VIC</td><td class="px-4">Tập đoàn Vingroup</td><td class="px-4">Vingroup JSB</td><td class="px-4">Số 7 Bằng Lăng 1, Long Biên</td><td class="px-4"><span class="text-status-success font-semibold">Hoạt động</span></td><td class="px-4">05/05/2026</td><td class="px-4">Miền Bắc</td><td class="px-4">Hà Nội</td><td class="px-4 text-center"><i class="fa-solid fa-check text-green-600"></i></td><td class="px-4 text-center"><div class="flex justify-center space-x-2"><button class="icon-hover-btn"><i class="fa-regular fa-eye"></i></button><button class="icon-hover-btn"><i class="fa-regular fa-pen-to-square"></i></button></div></td></tr>
+<tr class="hover:bg-gray-50 h-[52px]"><td class="px-4 text-center text-gray-500">5</td><td class="px-4 font-semibold text-gray-900">FPT</td><td class="px-4">Công ty Cổ phần FPT</td><td class="px-4">FPT Corporation</td><td class="px-4">Tòa nhà FPT, Phố Duy Tân</td><td class="px-4"><span class="text-status-success font-semibold">Hoạt động</span></td><td class="px-4">12/06/2026</td><td class="px-4">Miền Bắc</td><td class="px-4">Hà Nội</td><td class="px-4 text-center"><i class="fa-solid fa-check text-green-600"></i></td><td class="px-4 text-center"><div class="flex justify-center space-x-2"><button class="icon-hover-btn"><i class="fa-regular fa-eye"></i></button><button class="icon-hover-btn"><i class="fa-regular fa-pen-to-square"></i></button></div></td></tr>
+<tr class="hover:bg-gray-50 h-[52px]"><td class="px-4 text-center text-gray-500">6</td><td class="px-4 font-semibold text-gray-900">VCB</td><td class="px-4">Ngân hàng Vietcombank</td><td class="px-4">Vietcombank</td><td class="px-4">198 Trần Quang Khải</td><td class="px-4"><span class="text-status-success font-semibold">Hoạt động</span></td><td class="px-4">22/07/2026</td><td class="px-4">Miền Bắc</td><td class="px-4">Hà Nội</td><td class="px-4 text-center"><i class="fa-solid fa-check text-green-600"></i></td><td class="px-4 text-center"><div class="flex justify-center space-x-2"><button class="icon-hover-btn"><i class="fa-regular fa-eye"></i></button><button class="icon-hover-btn"><i class="fa-regular fa-pen-to-square"></i></button></div></td></tr>
+<tr class="hover:bg-gray-50 h-[52px]"><td class="px-4 text-center text-gray-500">7</td><td class="px-4 font-semibold text-gray-900">VNM</td><td class="px-4">Công ty CP Sữa Việt Nam</td><td class="px-4">Vinamilk</td><td class="px-4">10 Tân Trào, Quận 7</td><td class="px-4"><span class="text-status-error font-semibold">Ngừng hoạt động</span></td><td class="px-4">01/08/2026</td><td class="px-4">Miền Nam</td><td class="px-4">TP. Hồ Chí Minh</td><td class="px-4 text-center"><i class="fa-solid fa-xmark text-status-error"></i></td><td class="px-4 text-center"><div class="flex justify-center space-x-2"><button class="icon-hover-btn"><i class="fa-regular fa-eye"></i></button><button class="icon-hover-btn"><i class="fa-regular fa-pen-to-square"></i></button></div></td></tr>
+<tr class="hover:bg-gray-50 h-[52px]"><td class="px-4 text-center text-gray-500">8</td><td class="px-4 font-semibold text-gray-900">MWG</td><td class="px-4">Thế Giới Di Động</td><td class="px-4">Mobile World</td><td class="px-4">Khu CNC, Quận 9</td><td class="px-4"><span class="text-status-success font-semibold">Hoạt động</span></td><td class="px-4">14/09/2026</td><td class="px-4">Miền Nam</td><td class="px-4">TP. Hồ Chí Minh</td><td class="px-4 text-center"><i class="fa-solid fa-check text-green-600"></i></td><td class="px-4 text-center"><div class="flex justify-center space-x-2"><button class="icon-hover-btn"><i class="fa-regular fa-eye"></i></button><button class="icon-hover-btn"><i class="fa-regular fa-pen-to-square"></i></button></div></td></tr>
+<tr class="hover:bg-gray-50 h-[52px]"><td class="px-4 text-center text-gray-500">9</td><td class="px-4 font-semibold text-gray-900">GAS</td><td class="px-4">PV GAS</td><td class="px-4">PV GAS</td><td class="px-4">673 Nguyễn Hữu Thọ</td><td class="px-4"><span class="text-status-success font-semibold">Hoạt động</span></td><td class="px-4">30/10/2026</td><td class="px-4">Miền Nam</td><td class="px-4">TP. Hồ Chí Minh</td><td class="px-4 text-center"><i class="fa-solid fa-check text-green-600"></i></td><td class="px-4 text-center"><div class="flex justify-center space-x-2"><button class="icon-hover-btn"><i class="fa-regular fa-eye"></i></button><button class="icon-hover-btn"><i class="fa-regular fa-pen-to-square"></i></button></div></td></tr>
+<tr class="hover:bg-gray-50 h-[52px]"><td class="px-4 text-center text-gray-500">10</td><td class="px-4 font-semibold text-gray-900">HPG</td><td class="px-4">Tập đoàn Hòa Phát</td><td class="px-4">Hoa Phat Group</td><td class="px-4">KCN Phố Nối A</td><td class="px-4"><span class="text-status-success font-semibold">Hoạt động</span></td><td class="px-4">15/11/2026</td><td class="px-4">Miền Bắc</td><td class="px-4">Hưng Yên</td><td class="px-4 text-center"><i class="fa-solid fa-xmark text-status-error"></i></td><td class="px-4 text-center"><div class="flex justify-center space-x-2"><button class="icon-hover-btn"><i class="fa-regular fa-eye"></i></button><button class="icon-hover-btn"><i class="fa-regular fa-pen-to-square"></i></button></div></td></tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="p-4 bg-white border-t border-gray-100 flex items-center justify-between text-sm text-gray-500">
+<div class="">Hiển thị 1 - 10 trong số 120</div>
+<div class="flex items-center space-x-6">
+<button class="flex items-center space-x-2 text-primary-ink font-semibold">
+<span class="material-symbols-outlined text-lg">file_download</span>
+<span class="text-xs">Kết xuất</span>
+</button>
+<div class="flex items-center space-x-1">
+<button class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 disabled:opacity-30" disabled="">
+<i class="fa-solid fa-chevron-left text-xs"></i>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 font-medium">1</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-md bg-primary-ink text-white font-medium">2</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 font-medium">3</button>
+<span class="px-1 text-gray-300">...</span>
+<button class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 font-medium">12</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100">
+<i class="fa-solid fa-chevron-right text-xs"></i>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer -->
+<footer class="pt-2 text-[11px] text-gray-400">
+                © 2026 VSDC - Hệ thống Quản trị Hồ sơ Nghiệp vụ | Phiên bản 2.4.0
+            </footer>
+</div>
+</main>
+
+
+</body></html>

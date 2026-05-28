@@ -20,7 +20,6 @@ window.dynamicFormDesigner = {
             case 'combobox': return 'combobox';
             case 'checkbox': return 'checkbox';
             case 'file_upload': return 'file upload';
-            case 'child_table': return 'child table';
             default: return (fieldType || '').toString().toUpperCase();
         }
     },

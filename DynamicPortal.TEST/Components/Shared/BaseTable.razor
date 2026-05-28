@@ -1,0 +1,151 @@
+@typeparam TItem
+
+<div class="rounded border border-slate-200 bg-white">
+    @if (ShowToolbar)
+    {
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-2">
+            @if (SearchTextSelector is not null)
+            {
+                <input class="min-w-64 rounded border border-slate-300 px-3 py-1.5 text-sm" placeholder="@SearchPlaceholder" value="@_search" @oninput="OnSearchChanged" />
+            }
+            @if (Toolbar is not null)
+            {
+                <div class="ml-auto flex items-center gap-2">@Toolbar</div>
+            }
+        </div>
+    }
+
+    @if (Loading)
+    {
+        <div class="p-3"><LoadingState /></div>
+    }
+    else if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="p-3"><ErrorState Message="@ErrorMessage" OnRetry="OnRetry" /></div>
+    }
+    else if (!CanView)
+    {
+        <div class="p-3"><ErrorState Title="Không có quyền" Message="Bạn không có quyền xem dữ liệu này." /></div>
+    }
+    else if (!PagedItems.Any())
+    {
+        <div class="p-3"><EmptyState Message="Không có bản ghi phù hợp." /></div>
+    }
+    else
+    {
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-sm">
+                <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+                    <tr>
+                        @HeaderTemplate
+                        @if (ActionsTemplate is not null)
+                        {
+                            <th class="px-3 py-2 text-right">Hành động</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach (var item in PagedItems)
+                    {
+                        <tr class="hover:bg-slate-50">
+                            @RowTemplate(item)
+                            @if (ActionsTemplate is not null)
+                            {
+                                <td class="px-3 py-2 text-right">@ActionsTemplate(item)</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (ShowPager && TotalPages > 1)
+    {
+        <div class="flex items-center justify-between border-t border-slate-200 px-3 py-2 text-xs text-slate-600">
+            <span>Trang @_pageIndex / @TotalPages</span>
+            <div class="flex gap-2">
+                <button class="rounded border border-slate-300 px-2 py-1 disabled:opacity-50" disabled="@(_pageIndex <= 1)" @onclick="PreviousPage">Trước</button>
+                <button class="rounded border border-slate-300 px-2 py-1 disabled:opacity-50" disabled="@(_pageIndex >= TotalPages)" @onclick="NextPage">Sau</button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private string _search = string.Empty;
+    private int _pageIndex = 1;
+
+    [Parameter] public IReadOnlyList<TItem> Items { get; set; } = Array.Empty<TItem>();
+
+    [Parameter, EditorRequired] public RenderFragment? HeaderTemplate { get; set; }
+
+    [Parameter, EditorRequired] public RenderFragment<TItem> RowTemplate { get; set; } = default!;
+
+    [Parameter] public RenderFragment<TItem>? ActionsTemplate { get; set; }
+
+    [Parameter] public RenderFragment? Toolbar { get; set; }
+
+    [Parameter] public bool Loading { get; set; }
+
+    [Parameter] public string? ErrorMessage { get; set; }
+
+    [Parameter] public bool CanView { get; set; } = true;
+
+    [Parameter] public EventCallback OnRetry { get; set; }
+
+    [Parameter] public bool ShowToolbar { get; set; } = true;
+
+    [Parameter] public bool ShowPager { get; set; } = true;
+
+    [Parameter] public int PageSize { get; set; } = 10;
+
+    [Parameter] public string SearchPlaceholder { get; set; } = "Tìm kiếm...";
+
+    [Parameter] public Func<TItem, string>? SearchTextSelector { get; set; }
+
+    [Parameter] public Func<TItem, object?>? SortKeySelector { get; set; }
+
+    [Parameter] public bool SortDescending { get; set; }
+
+    private IEnumerable<TItem> FilteredItems
+    {
+        get
+        {
+            var query = Items.AsEnumerable();
+            if (!string.IsNullOrWhiteSpace(_search) && SearchTextSelector is not null)
+            {
+                query = query.Where(x => SearchTextSelector(x).Contains(_search, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (SortKeySelector is not null)
+            {
+                query = SortDescending ? query.OrderByDescending(SortKeySelector) : query.OrderBy(SortKeySelector);
+            }
+
+            return query;
+        }
+    }
+
+    private IReadOnlyList<TItem> PagedItems => ShowPager
+        ? FilteredItems.Skip((_pageIndex - 1) * PageSize).Take(PageSize).ToList()
+        : FilteredItems.ToList();
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(FilteredItems.Count() / (double)PageSize));
+
+    private void OnSearchChanged(ChangeEventArgs args)
+    {
+        _search = args.Value?.ToString() ?? string.Empty;
+        _pageIndex = 1;
+    }
+
+    private void PreviousPage()
+    {
+        _pageIndex = Math.Max(1, _pageIndex - 1);
+    }
+
+    private void NextPage()
+    {
+        _pageIndex = Math.Min(TotalPages, _pageIndex + 1);
+    }
+}

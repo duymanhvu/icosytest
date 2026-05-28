@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VConnect - Quản lý hồ sơ nghiệp vụ</title>
+<meta name="description" content="Đăng nhập hệ thống VConnect - Quản lý hồ sơ nghiệp vụ dành cho đối tác VSD." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --bg:#f1f5f9; --card:#ffffff; --foreground:#0f172a; --muted:#64748b;
+    --border:#e2e8f0; --primary:#1d4ed8; --primary-foreground:#ffffff;
+    --ring:rgba(29,78,216,.25);
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    font-size:16px; color:var(--foreground);
+    min-height:100vh; display:flex; flex-direction:column;
+    background:linear-gradient(135deg,#e2e8f0 0%,#f8fafc 50%,#e2e8f0 100%);
+  }
+  main{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 16px}
+  .wrap{width:100%;max-width:440px}
+  .head{text-align:center;margin-bottom:24px}
+  .logo{
+    width:72px;height:72px;margin:0 auto 16px;display:inline-flex;align-items:center;justify-content:center;
+    background:#fff;border-radius:18px;padding:8px;
+    box-shadow:0 10px 25px -10px var(--ring);
+    border:1px solid var(--border);
+  }
+  .logo img{width:100%;height:100%;object-fit:contain}
+  .brand{font-size:16px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--primary);margin:0}
+  h1{margin:8px 0 0;font-size:24px;font-weight:600;color:var(--foreground)}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:18px;
+    padding:32px;box-shadow:0 20px 40px -20px var(--ring);
+  }
+  form{display:flex;flex-direction:column;gap:20px}
+  .field label{display:block;font-size:14px;font-weight:500;margin-bottom:8px;color:var(--foreground)}
+  .input-wrap{position:relative}
+  .input-wrap svg.lead{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);width:16px;height:16px}
+  input{
+    width:100%;height:44px;padding:0 12px 0 36px;border-radius:10px;border:1px solid var(--border);
+    background:#fff;font-size:15px;color:var(--foreground);outline:none;font-family:inherit;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--ring)}
+  .pwd input{padding-right:42px}
+  .toggle{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    background:transparent;border:0;cursor:pointer;color:var(--muted);
+    padding:8px;border-radius:8px;display:inline-flex;
+  }
+  .toggle:hover{color:var(--foreground)}
+  .row{display:flex;justify-content:flex-end}
+  .row a{font-size:14px;font-weight:500;color:var(--primary);text-decoration:none}
+  .row a:hover{text-decoration:underline}
+  button.submit{
+    height:44px;border:0;border-radius:10px;background:var(--primary);color:var(--primary-foreground);
+    font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;
+    transition:filter .15s;
+  }
+  button.submit:hover{filter:brightness(1.08)}
+  footer{
+    border-top:1px solid var(--border);background:rgba(255,255,255,.8);
+    backdrop-filter:blur(6px);padding:16px;text-align:center;font-size:13px;color:var(--muted);line-height:1.6;
+  }
+  footer .org{font-weight:600;color:var(--foreground)}
+</style>
+</head>
+<body>
+<main>
+  <div class="wrap">
+    <div class="head">
+      <div class="logo"><img src="data:image/png;base64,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" alt="VSD logo"/></div>
+      <p class="brand">VConnect</p>
+      <h1>Quản lý hồ sơ nghiệp vụ</h1>
+    </div>
+    <section class="card" aria-label="Đăng nhập">
+      <form onsubmit="event.preventDefault()">
+        <div class="field">
+          <label for="username">Tên đăng nhập</label>
+          <div class="input-wrap">
+            <svg class="lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input id="username" name="username" type="text" autocomplete="username" placeholder="Nhập tên đăng nhập" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="password">Mật khẩu</label>
+          <div class="input-wrap pwd">
+            <svg class="lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required />
+            <button type="button" class="toggle" aria-label="Hiện mật khẩu" onclick="(function(b){var i=document.getElementById('password');var on=i.type==='password';i.type=on?'text':'password';b.setAttribute('aria-label',on?'Ẩn mật khẩu':'Hiện mật khẩu');b.innerHTML=on?'<svg viewBox=\'0 0 24 24\' width=\'16\' height=\'16\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24\'/><line x1=\'1\' y1=\'1\' x2=\'23\' y2=\'23\'/></svg>':'<svg viewBox=\'0 0 24 24\' width=\'16\' height=\'16\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\'/><circle cx=\'12\' cy=\'12\' r=\'3\'/></svg>';})(this)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="row"><a href="#">Quên mật khẩu?</a></div>
+        <button class="submit" type="submit">Đăng nhập</button>
+      </form>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="org">TỔNG CÔNG TY LƯU KÝ VÀ BÙ TRỪ CHỨNG KHOÁN VIỆT NAM</div>
+  <div>Địa chỉ: Số 112 đường Hoàng Quốc Việt, Phường Nghĩa Đô, Thành phố Hà Nội</div>
+  <div>Điện thoại: (84-24) 3 9747123 + (84-24)</div>
+</footer>
+</body>
+</html>

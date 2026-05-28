@@ -65,11 +65,7 @@
                 <Icon Type="paper-clip" Theme="@IconThemeType.Outline" /> Đính kèm file (PDF, Excel)
             </div>
         </div>
-        <div class="newWidget grid-stack-item p-2 mb-2 border pointer shadow-sm bg-white" data-type="child_table">
-            <div class="grid-stack-item-content">
-                <Icon Type="table" Theme="@IconThemeType.Outline" /> Bảng dữ liệu con (Popup CRUD)
-            </div>
-        </div>
+        
 
         <Divider />
         <Button Type="@ButtonType.Primary" OnClick="SaveToLocalStorage" Block>
@@ -243,59 +239,6 @@
                     <FormItem Label="Số file tối đa">
                         <AntDesign.InputNumber @bind-Value="currentField.FileUpload!.MaxFiles" @bind-Value:after="SyncTemplateToJson" TValue="int" Min="1" Max="20" />
                     </FormItem>
-                }
-                @if (currentField.Type == "child_table")
-                {
-                    <Divider />
-                    <strong>Cấu hình dữ liệu con (Child Table)</strong>
-                    <div class="small text-muted mb-2">Sử dụng để nhập danh sách lặp lại (ví dụ: Danh sách cổ đông).</div>
-                    <FormItem Label="Tiêu đề Popup">
-                        <Input Value="@GetSelectedChildTablePopupTitle()" ValueChanged="@((string v) => { EnsureChildTableConfig(currentField).PopupTitle = v; SyncTemplateToJson(); })" />
-                    </FormItem>
-                    <FormItem Label="Nút thêm dòng">
-                        <Input Value="@GetSelectedChildTableAddButtonText()" ValueChanged="@((string v) => { EnsureChildTableConfig(currentField).AddButtonText = v; SyncTemplateToJson(); })" />
-                    </FormItem>
-                    <FormItem Label="Dòng tối thiểu">
-                        <AntDesign.InputNumber TValue="int" Value="@GetSelectedChildTableMinRows()" ValueChanged="@((int v) => { EnsureChildTableConfig(currentField).MinRows = v; SyncTemplateToJson(); })" Min="0" Max="100" />
-                    </FormItem>
-                    <FormItem Label="Dòng tối đa (0=unlimited)">
-                        <AntDesign.InputNumber TValue="int" Value="@GetSelectedChildTableMaxRowsInput()" ValueChanged="@((int v) => { EnsureChildTableConfig(currentField).MaxRows = v <= 0 ? null : v; SyncTemplateToJson(); })" Min="0" Max="1000" />
-                    </FormItem>
-                    <FormItem Label="Cho phép Thêm/Sửa/Xóa">
-                        <div class="d-flex gap-2">
-                            <Checkbox Checked="@GetSelectedChildTableAllowAdd()" CheckedChanged="@((bool v) => { EnsureChildTableConfig(currentField).AllowAdd = v; SyncTemplateToJson(); })">Thêm</Checkbox>
-                            <Checkbox Checked="@GetSelectedChildTableAllowEdit()" CheckedChanged="@((bool v) => { EnsureChildTableConfig(currentField).AllowEdit = v; SyncTemplateToJson(); })">Sửa</Checkbox>
-                            <Checkbox Checked="@GetSelectedChildTableAllowDelete()" CheckedChanged="@((bool v) => { EnsureChildTableConfig(currentField).AllowDelete = v; SyncTemplateToJson(); })">Xóa</Checkbox>
-                        </div>
-                    </FormItem>
-                    <Divider />
-                    <strong>Cột trong bảng con</strong>
-                    <div class="mb-2">
-                        @for (int i = 0; i < GetSelectedChildTableFieldCount(); i++)
-                        {
-                            var idx = i;
-                            <div class="p-2 border rounded mb-2 bg-white shadow-sm">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="badge text-bg-info">Cột @(idx + 1)</span>
-                                    <Button Danger Icon="delete" Size="@ButtonSize.Small" OnClick="@(() => RemoveSelectedChildTableField(idx))" />
-                                </div>
-                                <FormItem Label="Mã cột (ID)" MarginBottom="4">
-                                    <Input Value="@GetSelectedChildTableFieldId(idx)" ValueChanged="@((string v) => OnSelectedChildTableFieldIdChanged(idx, v))" Size="@InputSize.Small" />
-                                </FormItem>
-                                <FormItem Label="Tiêu đề cột" MarginBottom="4">
-                                    <Input Value="@GetSelectedChildTableFieldLabel(idx)" ValueChanged="@((string v) => OnSelectedChildTableFieldLabelChanged(idx, v))" Size="@InputSize.Small" />
-                                </FormItem>
-                                <FormItem Label="Loại cột" MarginBottom="0">
-                                    <select class="ant-input ant-input-sm" value="@GetSelectedChildTableFieldType(idx)" @onchange="@((ChangeEventArgs e) => OnSelectedChildTableFieldTypeChanged(idx, e.Value?.ToString()))">
-                                        <option value="textbox">textbox</option>
-                                        <option value="number">number</option>
-                                        <option value="combobox">combobox</option>
-                                    </select>
-                                </FormItem>
-                            </div>
-                        }
-                        <Button Type="@ButtonType.Dashed" OnClick="AddSelectedChildTableField" Block Icon="plus" Size="@ButtonSize.Small">Thêm cột</Button>
-                    </div>
                 }
                 
                 <Divider />

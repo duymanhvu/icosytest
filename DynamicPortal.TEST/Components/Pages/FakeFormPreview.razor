@@ -16,11 +16,11 @@
         padding: 24px;
         min-height: calc(100vh - 64px);
     }
-    
+
     .form-card {
         background: white;
         border-radius: 8px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         padding: 32px;
         max-width: 1200px;
         margin: 0 auto;
@@ -79,7 +79,7 @@
         margin-left: 4px;
     }
 
-    .grid-stack > .grid-stack-item > .grid-stack-item-content {
+    .grid-stack>.grid-stack-item>.grid-stack-item-content {
         overflow: visible !important;
     }
 </style>
@@ -90,8 +90,14 @@
             <div>
                 <h2 style="margin:0; font-weight: 600; color: #1a1a1a;">@(_templateRecord?.TemplateName ?? "Biểu mẫu thông tin")</h2>
                 <div class="text-muted small mt-1">
-                    @if (_isDetailView) { <Badge Status="@BadgeStatus.Processing" Text="Xem chi tiết" /> }
-                    else { <Badge Status="@BadgeStatus.Success" Text="Nhập liệu" /> }
+                    @if (_isDetailView)
+                    {
+                        <Badge Status="@BadgeStatus.Processing" Text="Xem chi tiết" />
+                    }
+                    else
+                    {
+                        <Badge Status="@BadgeStatus.Success" Text="Nhập liệu" />
+                    }
                 </div>
             </div>
             <div class="d-flex gap-2 align-items-center">
@@ -101,8 +107,10 @@
                     <Radio Value="true">Chi tiết</Radio>
                 </RadioGroup>
                 <Divider Type="@DividerType.Vertical" />
-                <Button Type="@ButtonType.Default" OnClick="@(() => Navigation.NavigateTo($"/admin/fake-form-designer/{Id}"))" Icon="edit">Sửa</Button>
-                @if (!_isDetailView) {
+                <Button Type="@ButtonType.Default"
+                        OnClick="@(() => Navigation.NavigateTo($"/admin/fake-form-designer/{Id}"))" Icon="edit">Sửa</Button>
+                @if (!_isDetailView)
+                {
                     <Button Type="@ButtonType.Primary" Icon="check" OnClick="OnSubmit" Size="@ButtonSize.Large">Gửi</Button>
                 }
             </div>
@@ -116,20 +124,16 @@
         }
         else if (CurrentTemplate == null || CurrentTemplate.Fields == null || !CurrentTemplate.Fields.Any())
         {
-            <Result Status="@ResultStatus.Warning" Title="Chưa có dữ liệu" SubTitle="Biểu mẫu này chưa được thiết kế nội dung." />
+            <Result Status="@ResultStatus.Warning" Title="Chưa có dữ liệu"
+                    SubTitle="Biểu mẫu này chưa được thiết kế nội dung." />
         }
         else
         {
             <div id="preview-grid-container" class="grid-stack preview-grid-container">
                 @foreach (var field in CurrentTemplate.Fields)
                 {
-                    <div class="grid-stack-item" 
-                         gs-id="@field.Id" 
-                         gs-x="@field.Layout?.X" 
-                         gs-y="@field.Layout?.Y" 
-                         gs-w="@field.Layout?.W" 
-                         gs-h="@field.Layout?.H"
-                         @key="field.Id">
+                    <div class="grid-stack-item" gs-id="@field.Id" gs-x="@field.Layout?.X" gs-y="@field.Layout?.Y"
+                         gs-w="@field.Layout?.W" gs-h="@field.Layout?.H" @key="field.Id">
                         <div class="grid-stack-item-content">
                             @if (_isDetailView)
                             {
@@ -137,21 +141,10 @@
                                 <div class="detail-row">
                                     <div class="detail-label">@field.Label</div>
                                     <div class="detail-value">
-                                        @if (field.Type == "child_table")
-                                        {
-                                            <div class="mt-2">
-                                                <Table DataSource="@(new List<object>())" Size="TableSize.Small" Bordered>
-                                                    @foreach(var col in (field.ChildTable?.Columns ?? new List<ChildTableColumn>()))
-                                                    {
-                                                        <PropertyColumn Property="x => x.ToString()" Title="@col.Header" />
-                                                    }
-                                                </Table>
-                                            </div>
-                                        }
-                                        else
-                                        {
-                                            @((_formData.ContainsKey(field.Id) && !string.IsNullOrEmpty(_formData[field.Id])) ? _formData[field.Id] : "---")
-                                        }
+
+                                        @((_formData.ContainsKey(field.Id) && !string.IsNullOrEmpty(_formData[field.Id])) ?
+                                                                    _formData[field.Id] : "---")
+
                                     </div>
                                 </div>
                             }
@@ -166,60 +159,49 @@
                                             <span class="required-star">*</span>
                                         }
                                     </label>
-                                    
+
                                     <div class="field-control">
                                         @switch (field.Type)
                                         {
                                             case "textbox":
-                                                <Input Placeholder="@field.Placeholder" Disabled="@field.IsReadonly" @bind-Value="@_formData[field.Id]" @bind-Value:after="() => EvaluateRules(field.Id)" Size="@InputSize.Large" />
+                                                <Input Placeholder="@field.Placeholder" Disabled="@field.IsReadonly"
+                                                       @bind-Value="@_formData[field.Id]" @bind-Value:after="() => EvaluateRules(field.Id)"
+                                                       Size="@InputSize.Large" />
                                                 break;
                                             case "textarea":
-                                                <TextArea Placeholder="@field.Placeholder" Disabled="@field.IsReadonly" Rows="3" @bind-Value="@_formData[field.Id]" @bind-Value:after="() => EvaluateRules(field.Id)" />
+                                                <TextArea Placeholder="@field.Placeholder" Disabled="@field.IsReadonly" Rows="3"
+                                                          @bind-Value="@_formData[field.Id]" @bind-Value:after="() => EvaluateRules(field.Id)" />
                                                 break;
                                             case "number":
-                                                <AntDesign.InputNumber TValue="double?" Placeholder="@field.Placeholder" Disabled="@field.IsReadonly" Style="width:100%;" @bind-Value="@_formNumbers[field.Id]" @bind-Value:after="() => EvaluateRules(field.Id)" Size="@InputSize.Large" />
+                                                <AntDesign.InputNumber TValue="double?" Placeholder="@field.Placeholder"
+                                                                       Disabled="@field.IsReadonly" Style="width:100%;" @bind-Value="@_formNumbers[field.Id]"
+                                                                       @bind-Value:after="() => EvaluateRules(field.Id)" Size="@InputSize.Large" />
                                                 break;
                                             case "combobox":
-                                                <Select TValue="string" TItemValue="string" TItem="DataSourceOption" 
-                                                        Placeholder="@field.Placeholder"
-                                                        Disabled="@field.IsReadonly"
+                                                <Select TValue="string" TItemValue="string" TItem="DataSourceOption"
+                                                        Placeholder="@field.Placeholder" Disabled="@field.IsReadonly"
                                                         DataSource="@(field.DataSource?.Options ?? new List<DataSourceOption>())"
-                                                        ValueName="@nameof(DataSourceOption.Value)"
-                                                        LabelName="@nameof(DataSourceOption.Text)"
+                                                        ValueName="@nameof(DataSourceOption.Value)" LabelName="@nameof(DataSourceOption.Text)"
                                                         Value="@_formData[field.Id]"
                                                         ValueChanged="@((string v) => { _formData[field.Id] = v ?? string.Empty; EvaluateRules(field.Id); })"
                                                         Size="@InputSize.Large" />
                                                 break;
                                             case "datetime":
-                                                <DatePicker TValue="DateTime?" Style="width:100%;" 
-                                                            Disabled="@field.IsReadonly" 
-                                                            Placeholder="@field.Placeholder" 
-                                                            Value="@_formDates[field.Id]"
+                                                <DatePicker TValue="DateTime?" Style="width:100%;" Disabled="@field.IsReadonly"
+                                                            Placeholder="@field.Placeholder" Value="@_formDates[field.Id]"
                                                             ValueChanged="@((DateTime? v) => { _formDates[field.Id] = v; _formData[field.Id] = v?.ToString("yyyy-MM-ddTHH:mm:ss") ?? ""; EvaluateRules(field.Id); })"
                                                             Size="@InputSize.Large" />
                                                 break;
                                             case "checkbox":
-                                                <Checkbox Checked="@GetBoolValue(field.Id)" CheckedChanged="@((bool v) => SetBoolValue(field.Id, v))">@field.Placeholder</Checkbox>
+                                                <Checkbox Checked="@GetBoolValue(field.Id)"
+                                                          CheckedChanged="@((bool v) => SetBoolValue(field.Id, v))">@field.Placeholder</Checkbox>
                                                 break;
                                             case "file_upload":
                                                 <Upload Action="https://www.mocky.io/v2/5cc8019d300000980a055e76" Name="files">
                                                     <Button Icon="upload" Block>@(field.Placeholder ?? "Chọn file đính kèm...")</Button>
                                                 </Upload>
                                                 break;
-                                            case "child_table":
-                                                <div class="p-3 border rounded" style="background: #fafafa;">
-                                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                                        <span style="font-weight: 600; font-size: 13px;">@(field.ChildTable?.PopupTitle ?? "Bảng dữ liệu con")</span>
-                                                        <Button Size="@ButtonSize.Small" Type="@ButtonType.Primary" Ghost Icon="plus">@(field.ChildTable?.AddButtonText ?? "Thêm mới")</Button>
-                                                    </div>
-                                                    <Table DataSource="@(new List<object>())" Size="TableSize.Small" Bordered>
-                                                        @foreach(var col in (field.ChildTable?.Columns ?? new List<ChildTableColumn>()))
-                                                        {
-                                                            <PropertyColumn Property="x => x.ToString()" Title="@col.Header" />
-                                                        }
-                                                    </Table>
-                                                </div>
-                                                break;
+
                                             default:
                                                 <div class="text-muted small italic">Loại trường [@field.Type] không hỗ trợ xem trước.</div>
                                                 break;
@@ -273,13 +255,13 @@
                         }
 
                         if (!_formData.ContainsKey(f.Id)) _formData[f.Id] = defaultStr;
-                        
+
                         if (f.Type == "number" && !_formNumbers.ContainsKey(f.Id))
                         {
                             if (double.TryParse(defaultStr, out double dVal)) _formNumbers[f.Id] = dVal;
                             else _formNumbers[f.Id] = null;
                         }
-                        
+
                         if (f.Type == "checkbox" && !_formBools.ContainsKey(f.Id))
                         {
                             bool isTrue = string.Equals(defaultStr, "true", StringComparison.OrdinalIgnoreCase) || defaultStr == "1";
@@ -339,7 +321,7 @@
             if (!dependsOnChangedField) continue;
 
             bool conditionMet = false;
-            
+
             // Logic ALL: Tất cả điều kiện phải đúng
             bool allMet = true;
             if (rule.When.All != null)
@@ -389,7 +371,7 @@
     {
         // Lấy giá trị hiện tại của field trong điều kiện
         string currentValue = "";
-        
+
         // Ưu tiên lấy từ formNumbers nếu có (để so sánh số chính xác hơn nếu cần)
         if (_formNumbers.ContainsKey(cond.Field) && _formNumbers[cond.Field].HasValue)
             currentValue = _formNumbers[cond.Field].Value.ToString();
@@ -435,7 +417,7 @@
                         _formNumbers[action.Field] = null; // Giá trị không hợp lệ -> xóa
                     }
                 }
-                
+
                 // 3. Cập nhật dữ liệu dạng logic (nếu field này là kiểu checkbox)
                 if (_formBools.ContainsKey(action.Field))
                 {

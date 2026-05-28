@@ -1,0 +1,59 @@
+@inject NavigationManager Navigation
+@inject DynamicPortal.TEST.Services.IPermissionService PermissionService
+
+@foreach (var item in Items.Where(x => PermissionService.HasPermission(x.FunctionId)).OrderBy(x => x.Order))
+{
+    var hasChildren = item.Children.Count > 0;
+    var isExpanded = _expanded.Contains(item.FunctionId);
+    var isActive = IsActive(item);
+
+    <div class="flex flex-col">
+        @if (hasChildren)
+        {
+            <button type="button" class="flex items-center gap-2 rounded px-3 py-2 text-left text-sm transition @(isActive ? "bg-primary text-white font-bold" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")" @onclick="() => Toggle(item.FunctionId)">
+                <span class="material-symbols-outlined text-base">@item.Icon</span>
+                <span class="flex-1">@item.Title</span>
+                <span class="material-symbols-outlined text-base @(isExpanded ? "rotate-180" : "")">expand_more</span>
+            </button>
+            @if (isExpanded)
+            {
+                <div class="ml-4 border-l border-orange-200 pl-2">
+                    <DynamicMenuBranch Items="item.Children" />
+                </div>
+            }
+        }
+        else
+        {
+            <a class="flex items-center gap-2 rounded px-3 py-2 text-sm transition @(isActive ? "bg-orange-50 font-bold text-[#F39200]" : "text-slate-600 hover:bg-slate-50 hover:text-primary")" href="@(item.Url ?? "#")">
+                <span class="material-symbols-outlined text-base">@item.Icon</span>
+                <span>@item.Title</span>
+            </a>
+        }
+    </div>
+}
+
+@code {
+    private readonly HashSet<string> _expanded = new(StringComparer.OrdinalIgnoreCase) { "issuer" };
+
+    [Parameter] public IReadOnlyList<DynamicPortal.TEST.DTOs.FunctionMenuItemDto> Items { get; set; } = Array.Empty<DynamicPortal.TEST.DTOs.FunctionMenuItemDto>();
+
+    private void Toggle(string functionId)
+    {
+        if (!_expanded.Add(functionId))
+        {
+            _expanded.Remove(functionId);
+        }
+    }
+
+    private bool IsActive(DynamicPortal.TEST.DTOs.FunctionMenuItemDto item)
+    {
+        if (string.IsNullOrWhiteSpace(item.Url))
+        {
+            return item.Children.Any(IsActive);
+        }
+
+        var current = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).TrimStart('/');
+        return string.Equals(current, item.Url, StringComparison.OrdinalIgnoreCase)
+            || current.StartsWith(item.Url.TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase);
+    }
+}

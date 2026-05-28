@@ -1,425 +1,254 @@
 @inherits LayoutComponentBase
-@using AntDesign
 @implements IDisposable
+@using DynamicPortal.TEST.Services
+@using DynamicPortal.TEST.State
 @inject NavigationManager Navigation
+@inject UserSessionState SessionState
+@inject IAuthService AuthService
 
-<div class="flex h-screen w-screen overflow-hidden bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-sans">
-    
-    <!-- Sidebar Container (Dual-rail Sidebar) -->
-    <div class="flex h-full flex-shrink-0" id="sidebar">
-        
-        <!-- Lớp 1: Icon Rail (52px wide) -->
-        <aside class="w-[52px] flex flex-col h-full bg-white dark:bg-slate-950 border-r border-slate-100 dark:border-slate-800 z-30">
-            <div class="flex items-center justify-center border-b border-slate-50 dark:border-white/5 h-[83px]" style="background-color: rgba(0, 64, 133, 0.05);">
-                <div class="w-9 h-9 bg-white rounded-lg flex items-center justify-center border-2 border-primary shadow-sm overflow-hidden p-1">
-                    <img alt="ICOSY Logo" class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida/ADBb0ujbAbv6ScShr_-g2Zk1SSGbedlgluh5jCEtlyFNwwG64ivlVnUiGS7iMl-5o69_mQ9gS6evFmQMzRho4Y8tg4IC1dCL3mnJKTW2UYY7rTZtaHphTcZbfmTvaUfTRDrfw64-IYhNhnxbQJT-INpMrrLemYVtJfZ7TEoZBieBtGIjj05c6sSbxX_Z54B09PvOijVNcg_pQxeNDWEHbLrA6y8bOM7KL5HO9q6lIBnFNCxvHgn1OszY1qMlINOeuZtXIRNsvSHS9K8"/>
-                </div>
+<div class="admin-shell">
+    <aside class="admin-sidebar @(_isSidebarCollapsed ? "collapsed" : "")">
+        <div class="admin-sidebar-header">
+            <div class="admin-logo">
+                <span class="material-symbols-outlined">layers</span>
             </div>
-            
-            <nav class="flex-1 py-6 flex flex-col items-center gap-2">
-                <div class="h-[44px] flex items-center justify-center w-full">
-                    <a class="w-10 h-10 flex items-center justify-center rounded-xl transition-all @(GetActiveRailIcon() == "dashboard" ? "sidebar-item-active shadow-lg shadow-orange-500/20" : "text-muted-gray hover:text-sidebar-purple hover:bg-slate-50")" href="/">
-                        <span class="material-symbols-outlined text-[22px]">dashboard</span>
-                    </a>
+            <span class="admin-label">ICOSY ADMIN</span>
+        </div>
+
+        <nav class="admin-nav">
+            <a class="admin-nav-item @(IsDashboard ? "active" : "")" href="/" title="Dashboard">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="admin-label">Dashboard</span>
+            </a>
+
+            <button class="admin-nav-item @(IsSection("system") ? "active" : "")" type="button" title="Quản trị hệ thống" @onclick='() => Toggle("system")'>
+                <span class="material-symbols-outlined">settings</span>
+                <span class="admin-label">Quản trị hệ thống</span>
+                <span class="material-symbols-outlined chev">@(_expanded["system"] ? "expand_more" : "chevron_right")</span>
+            </button>
+            @if (_expanded["system"] && !_isSidebarCollapsed)
+            {
+                <div class="admin-subnav">
+                    <a class="admin-subitem @(IsCurrent("/system/users") ? "active" : "")" href="/system/users"><span></span>Người dùng</a>
+                    <a class="admin-subitem @(IsCurrent("/system/roles") ? "active" : "")" href="/system/roles"><span></span>Vai trò & Quyền</a>
                 </div>
-                <div class="h-[44px] flex items-center justify-center w-full">
-                    <button @onclick='() => ToggleSubmenu("system")' class="w-10 h-10 flex items-center justify-center rounded-xl transition-all @(GetActiveRailIcon() == "settings" ? "sidebar-item-active shadow-lg shadow-orange-500/20" : "text-muted-gray hover:text-sidebar-purple hover:bg-slate-50 dark:hover:bg-white/5")">
-                        <span class="material-symbols-outlined text-[22px]">settings</span>
-                    </button>
+            }
+
+            <button class="admin-nav-item @(IsSection("records") ? "active" : "")" type="button" title="Thông tin hồ sơ" @onclick='() => Toggle("records")'>
+                <span class="material-symbols-outlined">description</span>
+                <span class="admin-label">Thông tin hồ sơ</span>
+                <span class="material-symbols-outlined chev">@(_expanded["records"] ? "expand_more" : "chevron_right")</span>
+            </button>
+
+            <button class="admin-nav-item @(IsIssuer ? "active" : "")" type="button" title="Tổ chức phát hành" @onclick='() => Toggle("issuer")'>
+                <span class="material-symbols-outlined">account_balance</span>
+                <span class="admin-label">Tổ chức phát hành</span>
+                <span class="material-symbols-outlined chev">@(_expanded["issuer"] ? "expand_more" : "chevron_right")</span>
+            </button>
+            @if (_expanded["issuer"] && !_isSidebarCollapsed)
+            {
+                <div class="admin-subnav">
+                    <a class="admin-subitem" href="#"><span></span>DS CK chưa gán quyền</a>
+                    <a class="admin-subitem @(IsCurrent("/issuer/organizations") ? "active" : "")" href="/issuer/organizations"><span></span>Quản lý TCPH</a>
+                    <a class="admin-subitem" href="#"><span></span>Thông tin gửi TCPH</a>
+                    <a class="admin-subitem" href="#"><span></span>Hồ sơ khác từ TCPH</a>
+                    <a class="admin-subitem" href="#"><span></span>Quản lý mã CK</a>
+                    <a class="admin-subitem" href="#"><span></span>Quản lý biểu phí</a>
+                    <a class="admin-subitem @(IsCurrent("/admin/forms") ? "active" : "")" href="/admin/forms"><span></span>Hồ sơ đăng ký lần đầu</a>
                 </div>
-                <div class="h-[44px] flex items-center justify-center w-full">
-                    <button @onclick='() => ToggleSubmenu("issuer")' class="w-10 h-10 flex items-center justify-center rounded-xl transition-all @(GetActiveRailIcon() == "corporate_fare" ? "sidebar-item-active shadow-lg shadow-orange-500/20" : "text-muted-gray hover:text-sidebar-purple hover:bg-slate-50")">
-                        <span class="material-symbols-outlined text-[22px]">corporate_fare</span>
-                    </button>
-                </div>
-                <div class="h-[44px] flex items-center justify-center w-full">
-                    <button @onclick='() => ToggleSubmenu("report")' class="w-10 h-10 flex items-center justify-center rounded-xl transition-all @(GetActiveRailIcon() == "description" ? "sidebar-item-active shadow-lg shadow-orange-500/20" : "text-muted-gray hover:text-sidebar-purple hover:bg-slate-50 dark:hover:bg-white/5")">
-                        <span class="material-symbols-outlined text-[22px]">description</span>
-                    </button>
-                </div>
-                <div class="h-[44px] flex items-center justify-center w-full">
-                    <button @onclick='() => ToggleSubmenu("news")' class="w-10 h-10 flex items-center justify-center rounded-xl transition-all @(GetActiveRailIcon() == "newspaper" ? "sidebar-item-active shadow-lg shadow-orange-500/20" : "text-muted-gray hover:text-sidebar-purple hover:bg-slate-50 dark:hover:bg-white/5")">
-                        <span class="material-symbols-outlined text-[22px]">newspaper</span>
-                    </button>
-                </div>
-            </nav>
-            
-            <!-- Nút đóng mở nhanh Sub-panel dưới chân -->
-            <div class="py-4 flex flex-col items-center border-t border-slate-50 dark:border-white/5">
-                <button @onclick="ToggleSidebar" class="w-8 h-8 rounded-lg flex items-center justify-center text-muted-gray hover:text-slate-900 hover:bg-slate-100 transition-colors">
-                    <span class="material-symbols-outlined text-xl transition-transform duration-300 @(_isSubpanelCollapsed ? "rotate-180" : "")">chevron_left</span>
+            }
+
+            <button class="admin-nav-item @(IsSection("report") ? "active" : "")" type="button" title="Báo cáo & Tra cứu" @onclick='() => Toggle("report")'>
+                <span class="material-symbols-outlined">monitoring</span>
+                <span class="admin-label">Báo cáo & Tra cứu</span>
+                <span class="material-symbols-outlined chev">@(_expanded["report"] ? "expand_more" : "chevron_right")</span>
+            </button>
+
+            <button class="admin-nav-item @(IsSection("news") ? "active" : "")" type="button" title="Quản trị tin tức" @onclick='() => Toggle("news")'>
+                <span class="material-symbols-outlined">newspaper</span>
+                <span class="admin-label">Quản trị tin tức</span>
+                <span class="material-symbols-outlined chev">@(_expanded["news"] ? "expand_more" : "chevron_right")</span>
+            </button>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+            <div class="admin-user">
+                <div class="admin-avatar"><span class="material-symbols-outlined">person</span></div>
+                <span class="admin-label">@DisplayName</span>
+            </div>
+            <button class="admin-logout" type="button" title="Đăng xuất" @onclick="HandleLogoutAsync" disabled="@_isLoggingOut">
+                <span class="material-symbols-outlined">logout</span>
+            </button>
+        </div>
+
+        <button class="admin-collapse-toggle" type="button" title="@(_isSidebarCollapsed ? "Mở rộng menu" : "Thu gọn menu")" @onclick="ToggleSidebar">
+            <span class="material-symbols-outlined">@(_isSidebarCollapsed ? "chevron_right" : "chevron_left")</span>
+        </button>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-header">
+            <h1>@HeaderTitle</h1>
+            <div class="admin-header-actions">
+                <button class="admin-notify" type="button" title="Thông báo">
+                    <span class="material-symbols-outlined">notifications</span>
+                    <span>5</span>
+                </button>
+                <button class="admin-reminder" type="button">
+                    <span class="material-symbols-outlined">event_available</span>
+                    <strong>Nhắc việc</strong>
+                    <span>3</span>
                 </button>
             </div>
-        </aside>
-        
-        <!-- Lớp 2: Sub-panel (220px wide) -->
-        <aside class="flex flex-col h-full bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 transition-all duration-300 shadow-[1px_0_10px_rgba(0,0,0,0.02)] @(_isSubpanelCollapsed ? "w-0 opacity-0 overflow-hidden" : "w-[220px]")" id="sub-panel">
-            <div class="px-6 flex items-center border-b border-slate-50 dark:border-white/5 h-[83px]" style="background-color: rgba(0, 64, 133, 0.05);">
-                <div class="sidebar-text">
-                    <h1 class="font-extrabold leading-tight text-primary dark:text-white tracking-tight uppercase font-sans text-xl">ICOSY Admin</h1>
-                </div>
-            </div>
-            
-            <nav class="flex-1 px-3 py-6 overflow-y-auto space-y-1">
-                
-                <!-- Dashboard -->
-                <div class="h-[44px] flex items-center">
-                    <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg flex-1 transition-all @(GetActiveSubpanelItem() == "dashboard" ? "bg-slate-100 text-slate-900 font-bold" : "text-muted-gray hover:text-slate-900 hover:bg-slate-50/80")" href="/">
-                        <span class="text-sm font-sans font-medium">Dashboard</span>
-                    </a>
-                </div>
-                
-                <!-- Quản trị hệ thống -->
-                <div class="flex flex-col">
-                    <div class="h-[44px] flex items-center">
-                        <button @onclick='() => ToggleSubmenu("system")' class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all flex-1 text-left @(GetActiveRailIcon() == "settings" ? "bg-primary text-white font-bold" : "text-muted-gray hover:text-slate-900 dark:hover:text-white hover:bg-slate-50/80 dark:hover:bg-white/5")">
-                            <span class="font-medium text-sm font-sans flex-1">Quản trị hệ thống</span>
-                            <span class="material-symbols-outlined text-base transition-transform duration-200 @(_expandedStates["system"] ? "rotate-180" : "")">expand_more</span>
-                        </button>
-                    </div>
-                    @if (_expandedStates["system"])
-                    {
-                        <div class="flex flex-col mt-1 space-y-1 ml-1 relative">
-                            <div class="absolute left-[3px] top-2 bottom-2 w-[2px] bg-orange-500 rounded-full opacity-30"></div>
-                            <a class="flex items-center px-3 py-2 rounded-lg transition-all relative z-10 text-muted-gray hover:text-primary hover:bg-slate-50" href="#">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                    <span class="text-xs font-medium font-sans">Người dùng</span>
-                                </div>
-                            </a>
-                            <a class="flex items-center px-3 py-2 rounded-lg transition-all relative z-10 text-muted-gray hover:text-primary hover:bg-slate-50" href="#">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                    <span class="text-xs font-medium font-sans">Vai trò & Quyền</span>
-                                </div>
-                            </a>
-                        </div>
-                    }
-                </div>
-                
-                <!-- Tổ chức phát hành (Được Active & Mở rộng mặc định) -->
-                <div class="flex flex-col">
-                    <div class="h-[44px] flex items-center">
-                        <button @onclick='() => ToggleSubmenu("issuer")' class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all flex-1 text-left @(_expandedStates["issuer"] && GetActiveRailIcon() == "corporate_fare" ? "text-white font-bold" : "text-muted-gray hover:text-slate-900 dark:hover:text-white hover:bg-slate-50/80")" style="@(_expandedStates["issuer"] && GetActiveRailIcon() == "corporate_fare" ? "background-color: #F39200;" : "")">
-                            <span class="font-medium text-sm font-sans flex-1">Tổ chức phát hành</span>
-                            <span class="material-symbols-outlined text-base transition-transform duration-200 @(_expandedStates["issuer"] ? "rotate-180" : "")">expand_more</span>
-                        </button>
-                    </div>
-                    @if (_expandedStates["issuer"])
-                    {
-                        <div class="flex flex-col mt-1 space-y-1 ml-1 relative">
-                            <div class="absolute left-[3px] top-2 bottom-2 w-[2px] bg-orange-500 rounded-full opacity-30"></div>
-                            
-                            <!-- Mục con Thiết kế biểu mẫu động của anh được gán ánh xạ chuẩn với "Hồ sơ đăng ký lần đầu" -->
-                            <a class="flex items-center px-3 py-2 rounded-lg transition-all relative z-10" href="/admin/forms" style="@(GetActiveSubpanelItem() == "issuer_first" ? "background-color: rgba(243, 146, 0, 0.08); color: #F39200;" : "color: #64748b;")">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-1.5 h-1.5 rounded-full" style="background-color: @(GetActiveSubpanelItem() == "issuer_first" ? "#F39200" : "#94a3b8");"></span>
-                                    <span class="text-xs @(GetActiveSubpanelItem() == "issuer_first" ? "font-bold" : "font-medium") font-sans">Hồ sơ đăng ký lần đầu</span>
-                                </div>
-                            </a>
-                            
-                            <a class="flex items-center px-3 py-2 rounded-lg text-muted-gray hover:text-primary hover:bg-slate-50 transition-all relative z-10" href="#">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                    <span class="text-xs font-medium font-sans">Hồ sơ thực hiện quyền</span>
-                                </div>
-                            </a>
-                            <a class="flex items-center px-3 py-2 rounded-lg text-muted-gray hover:text-primary hover:bg-slate-50 transition-all relative z-10" href="#">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                    <span class="text-xs font-medium font-sans">Hồ sơ chuyển quyền sở hữu</span>
-                                </div>
-                            </a>
-                            <a class="flex items-center px-3 py-2 rounded-lg text-muted-gray hover:text-primary hover:bg-slate-50 transition-all relative z-10" href="#">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                    <span class="text-xs font-medium font-sans">Hồ sơ điều chỉnh thông tin</span>
-                                </div>
-                            </a>
-                        </div>
-                    }
-                </div>
-                
-                <!-- Báo cáo & Tra cứu -->
-                <div class="flex flex-col">
-                    <div class="h-[44px] flex items-center">
-                        <button @onclick='() => ToggleSubmenu("report")' class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all flex-1 text-left @(GetActiveRailIcon() == "description" ? "bg-primary text-white font-bold" : "text-muted-gray hover:text-slate-900 hover:bg-slate-50/80")">
-                            <span class="font-medium text-sm font-sans flex-1">Báo cáo & Tra cứu</span>
-                            <span class="material-symbols-outlined text-base transition-transform duration-200 @(_expandedStates["report"] ? "rotate-180" : "")">expand_more</span>
-                        </button>
-                    </div>
-                    @if (_expandedStates["report"])
-                    {
-                        <div class="flex flex-col mt-1 space-y-1 ml-1 relative">
-                            <div class="absolute left-[3px] top-2 bottom-2 w-[2px] bg-orange-500 rounded-full opacity-30"></div>
-                            <a class="flex items-center px-3 py-2 rounded-lg text-muted-gray hover:text-primary hover:bg-slate-50 transition-all relative z-10" href="#">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                    <span class="text-xs font-medium font-sans">Báo cáo hàng ngày</span>
-                                </div>
-                            </a>
-                            <a class="flex items-center px-3 py-2 rounded-lg text-muted-gray hover:text-primary hover:bg-slate-50 transition-all relative z-10" href="#">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                    <span class="text-xs font-medium font-sans">Báo cáo tháng</span>
-                                </div>
-                            </a>
-                        </div>
-                    }
-                </div>
-                
-                <!-- Quản trị tin tức -->
-                <div class="h-[44px] flex items-center">
-                    <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg flex-1 transition-all @(GetActiveRailIcon() == "newspaper" ? "bg-primary text-white font-bold" : "text-muted-gray hover:text-slate-900 hover:bg-slate-50/80")" href="#">
-                        <span class="font-medium text-sm font-sans flex-1">Quản trị tin tức</span>
-                    </a>
-                </div>
-            </nav>
-            
-            <!-- Thông tin người dùng dưới chân -->
-            <div class="px-4 py-[14px] h-[73px] border-t border-slate-50 dark:border-white/5">
-                <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors text-slate-700 dark:text-white w-full bg-primary/5">
-                    <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center flex-shrink-0 bg-primary/5">
-                        <span class="material-symbols-outlined text-muted-gray text-lg">person</span>
-                    </div>
-                    <div class="flex-1 overflow-hidden">
-                        <p class="text-xs font-bold truncate font-sans">Nguyễn Văn A</p>
-                    </div>
-                    <button class="text-muted-gray hover:text-red-500 transition-colors ml-auto flex items-center justify-center p-1 rounded-md hover:bg-slate-100 dark:hover:bg-white/10" title="Đăng xuất">
-                        <span class="material-symbols-outlined text-xl">logout</span>
-                    </button>
-                </div>
-            </div>
-        </aside>
-    </div>
-    
-    <!-- Phần Nội Dung Chính (Main Content) -->
-    <main class="flex-1 min-w-0 bg-slate-50 dark:bg-background-dark flex flex-col h-full overflow-hidden">
-        
-        <!-- Header Section (83px height) -->
-        <header class="dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-10 sticky top-0 z-10 flex-shrink-0 h-[83px] flex items-center" style="background-color: rgba(0, 64, 133, 0.05);">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 flex-1">
-                <div>
-                    <h2 class="font-extrabold text-primary dark:text-white tracking-tight font-sans text-xl">@GetHeaderTitle()</h2>
-                </div>
-                <div class="flex items-center gap-4 ml-auto">
-                    <button class="p-2 text-slate-500 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all flex items-center gap-2 group relative" title="Thông báo">
-                        <span class="material-symbols-outlined text-2xl">notifications</span>
-                        <span class="flex h-5 w-5 ml-2">
-                            <span class="animate-ping absolute inline-flex h-5 w-5 rounded-full bg-red-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-5 w-5 bg-red-500 text-[10px] text-white items-center justify-center font-bold font-sans">5</span>
-                        </span>
-                    </button>
-                    <button class="p-2 text-slate-500 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all flex items-center gap-2 group" title="Nhắc việc">
-                        <span class="material-symbols-outlined text-2xl">calendar_month</span>
-                        <span class="text-sm font-bold font-sans">Nhắc việc</span>
-                        <span class="flex h-5 w-5 ml-2">
-                            <span class="animate-ping absolute inline-flex h-5 w-5 rounded-full bg-orange-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-5 w-5 bg-orange-500 text-[10px] text-white items-center justify-center font-bold font-sans">3</span>
-                        </span>
-                    </button>
-                </div>
-            </div>
         </header>
-        
-        <!-- Breadcrumbs phân đoạn đường dẫn -->
-        <div class="px-10 py-3 flex-shrink-0 flex items-center gap-2">
-            @for (int i = 0; i < _breadcrumbItems.Count; i++)
-            {
-                var item = _breadcrumbItems[i];
-                if (i == _breadcrumbItems.Count - 1)
+
+        <div class="admin-body">
+            <nav class="admin-breadcrumb">
+                @for (var i = 0; i < _breadcrumbs.Count; i++)
                 {
-                    <span class="text-xs font-bold text-primary font-sans">@item</span>
+                    if (i > 0)
+                    {
+                        <span class="material-symbols-outlined">chevron_right</span>
+                    }
+
+                    if (i == _breadcrumbs.Count - 1)
+                    {
+                        <strong>@_breadcrumbs[i]</strong>
+                    }
+                    else
+                    {
+                        <a href="#">@_breadcrumbs[i]</a>
+                    }
                 }
-                else
-                {
-                    <a class="text-xs font-medium text-slate-500 hover:text-primary transition-colors font-sans" href="#">@item</a>
-                    <span class="material-symbols-outlined text-slate-400 text-xs">chevron_right</span>
-                }
-            }
+            </nav>
+
+            <section class="admin-content">
+                @Body
+            </section>
         </div>
-        
-        <!-- Vùng hiển thị Body động chính -->
-        <div class="px-10 py-2 flex-1 overflow-y-auto flex flex-col min-h-0 bg-[#f0f4f8]/30">
-            @Body
-        </div>
-        
-        <!-- Footer -->
-        <footer class="px-10 py-4 text-xs font-medium border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 font-sans text-slate-600 flex-shrink-0">
-            © 2026 VSDC - Hệ thống Quản trị Hồ sơ Nghiệp vụ | Phiên bản 2.4.0
-        </footer>
+
+        <footer class="admin-footer">© 2026 VSDC - Hệ thống Quản trị Hồ sơ Nghiệp vụ | Phiên bản 2.4.0</footer>
     </main>
 </div>
 
 @code {
-    private List<string> _breadcrumbItems = new();
-    private bool _isSubpanelCollapsed = false;
-
-    private Dictionary<string, bool> _expandedStates = new()
+    private readonly Dictionary<string, bool> _expanded = new(StringComparer.OrdinalIgnoreCase)
     {
-        { "system", false },
-        { "issuer", true }, // Mở rộng mặc định cho giống ảnh chụp mẫu
-        { "report", false }
+        ["system"] = false,
+        ["records"] = false,
+        ["issuer"] = true,
+        ["report"] = false,
+        ["news"] = false
     };
+
+    private List<string> _breadcrumbs = new();
+    private bool _isLoggingOut;
+    private bool _isSidebarCollapsed;
+
+    private string RelativeUri => Navigation.ToBaseRelativePath(Navigation.Uri).Trim('/').ToLowerInvariant();
+    private bool IsDashboard => string.IsNullOrWhiteSpace(RelativeUri);
+    private bool IsIssuer => RelativeUri.StartsWith("issuer") || RelativeUri.StartsWith("admin/forms") || RelativeUri.Contains("fake-form");
+    private string DisplayName => SessionState.CurrentUser?.DisplayName ?? "Người dùng";
+    private string HeaderTitle { get; set; } = "Trang tổng quan";
 
     protected override void OnInitialized()
     {
-        UpdateBreadcrumb();
+        if (!SessionState.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/login", replace: true);
+            return;
+        }
+
+        UpdatePageContext();
         Navigation.LocationChanged += HandleLocationChanged;
     }
 
     private void HandleLocationChanged(object? sender, LocationChangedEventArgs e)
     {
-        UpdateBreadcrumb();
+        UpdatePageContext();
         StateHasChanged();
+    }
+
+    private void Toggle(string key)
+    {
+        if (_isSidebarCollapsed)
+        {
+            _isSidebarCollapsed = false;
+            _expanded[key] = true;
+            return;
+        }
+
+        _expanded[key] = !_expanded[key];
     }
 
     private void ToggleSidebar()
     {
-        _isSubpanelCollapsed = !_isSubpanelCollapsed;
+        _isSidebarCollapsed = !_isSidebarCollapsed;
     }
 
-    private void ToggleSubmenu(string key)
+    private bool IsSection(string key)
     {
-        if (_expandedStates.ContainsKey(key))
+        return key switch
         {
-            _expandedStates[key] = !_expandedStates[key];
-        }
-        else
-        {
-            _expandedStates[key] = true;
-        }
+            "system" => RelativeUri.StartsWith("system"),
+            "report" => RelativeUri.StartsWith("report"),
+            "news" => RelativeUri.StartsWith("news"),
+            "records" => RelativeUri.StartsWith("records"),
+            _ => false
+        };
     }
 
-    private string GetActiveRailIcon()
+    private bool IsCurrent(string url)
     {
-        var relativeUri = Navigation.ToBaseRelativePath(Navigation.Uri).ToLower();
-        if (string.IsNullOrEmpty(relativeUri) || relativeUri == "/" || relativeUri.StartsWith("?"))
-        {
-            return "dashboard";
-        }
-        if (relativeUri.Contains("system"))
-        {
-            return "settings";
-        }
-        if (relativeUri.Contains("report"))
-        {
-            return "description";
-        }
-        if (relativeUri.Contains("news"))
-        {
-            return "newspaper";
-        }
-        return "corporate_fare";
+        var current = "/" + RelativeUri;
+        return string.Equals(current, url, StringComparison.OrdinalIgnoreCase)
+            || current.StartsWith(url.TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase);
     }
 
-    private string GetActiveSubpanelItem()
+    private async Task HandleLogoutAsync()
     {
-        var relativeUri = Navigation.ToBaseRelativePath(Navigation.Uri).ToLower();
-        if (string.IsNullOrEmpty(relativeUri) || relativeUri == "/" || relativeUri.StartsWith("?"))
+        if (_isLoggingOut)
         {
-            return "dashboard";
+            return;
         }
-        if (relativeUri.Contains("admin/forms") || relativeUri.Contains("fake-form-designer") || relativeUri.Contains("fake-form-preview"))
-        {
-            return "issuer_first"; // Hồ sơ đăng ký lần đầu đang được chọn
-        }
-        if (relativeUri.Contains("system/users"))
-        {
-            return "users";
-        }
-        if (relativeUri.Contains("system/roles"))
-        {
-            return "roles";
-        }
-        return "";
+
+        _isLoggingOut = true;
+        await AuthService.LogoutAsync();
+        Navigation.NavigateTo("/login", replace: true);
     }
 
-    private string GetHeaderTitle()
+    private void UpdatePageContext()
     {
-        var relativeUri = Navigation.ToBaseRelativePath(Navigation.Uri).ToLower();
-        if (relativeUri.Contains("admin/forms") || relativeUri.Contains("admin/categories") || relativeUri.Contains("fake-form-designer") || relativeUri.Contains("fake-form-preview"))
+        if (IsDashboard)
         {
-            return "Quản lý hồ sơ đăng ký lần đầu";
-        }
-        if (relativeUri.Contains("issuer"))
-        {
-            return "Quản lý hồ sơ đăng ký lần đầu";
-        }
-        if (relativeUri.Contains("system"))
-        {
-            return "Quản trị hệ thống";
-        }
-        if (relativeUri.Contains("report"))
-        {
-            return "Báo cáo & Tra cứu";
-        }
-        if (relativeUri.Contains("news"))
-        {
-            return "Quản trị tin tức";
-        }
-        return "Trang tổng quan";
-    }
-
-    private void UpdateBreadcrumb()
-    {
-        var relativeUri = Navigation.ToBaseRelativePath(Navigation.Uri).ToLower();
-        var items = new List<string> { "ICOSY ADMIN" };
-
-        if (string.IsNullOrEmpty(relativeUri) || relativeUri == "/" || relativeUri.StartsWith("?"))
-        {
-            items.Add("Dashboard");
-        }
-        else if (relativeUri.Contains("admin/forms"))
-        {
-            items.Add("Quản lý biểu mẫu");
-            items.Add("Thiết kế Form động");
-        }
-        else if (relativeUri.Contains("admin/categories"))
-        {
-            items.Add("Quản lý biểu mẫu");
-            items.Add("Danh mục loại form");
-        }
-        else if (relativeUri.Contains("admin/fake-form-designer"))
-        {
-            items.Add("Tổ chức phát hành");
-            items.Add("Hồ sơ đăng ký lần đầu");
-            items.Add("Chi tiết hồ sơ");
-        }
-        else if (relativeUri.Contains("admin/fake-form-preview"))
-        {
-            items.Add("Tổ chức phát hành");
-            items.Add("Hồ sơ đăng ký lần đầu");
-            items.Add("Xem trước hồ sơ");
-        }
-        else if (relativeUri.Contains("issuer"))
-        {
-            items.Add("Tổ chức phát hành");
-            if (relativeUri.Contains("history")) items.Add("Hồ sơ thực hiện quyền");
-            else if (relativeUri.Contains("transfer")) items.Add("Hồ sơ chuyển quyền sở hữu");
-            else if (relativeUri.Contains("adjust")) items.Add("Hồ sơ điều chỉnh thông tin");
-            else items.Add("Hồ sơ đăng ký lần đầu");
-        }
-        else if (relativeUri.Contains("system"))
-        {
-            items.Add("Quản trị hệ thống");
-            if (relativeUri.Contains("users")) items.Add("Người dùng");
-            else if (relativeUri.Contains("roles")) items.Add("Vai trò & Quyền");
-        }
-        else if (relativeUri.Contains("report"))
-        {
-            items.Add("Báo cáo & Tra cứu");
-        }
-        else if (relativeUri.Contains("news"))
-        {
-            items.Add("Quản trị tin tức");
-        }
-        else
-        {
-            items.Add("Hệ thống");
+            HeaderTitle = "Trang tổng quan";
+            _breadcrumbs = ["ICOSY ADMIN", "Hệ thống"];
+            return;
         }
 
-        _breadcrumbItems = items;
+        if (RelativeUri.StartsWith("issuer/organizations"))
+        {
+            HeaderTitle = "Quản lý Tổ chức phát hành";
+            _breadcrumbs = ["Tổ chức phát hành", "Quản lý tổ chức phát hành", "Danh sách"];
+            return;
+        }
+
+        if (RelativeUri.StartsWith("admin/forms"))
+        {
+            HeaderTitle = "Quản lý hồ sơ đăng ký lần đầu";
+            _breadcrumbs = ["Tổ chức phát hành", "Hồ sơ đăng ký lần đầu"];
+            return;
+        }
+
+        if (RelativeUri.StartsWith("system"))
+        {
+            HeaderTitle = "Quản trị hệ thống";
+            _breadcrumbs = ["ICOSY ADMIN", "Quản trị hệ thống"];
+            return;
+        }
+
+        HeaderTitle = "Hệ thống";
+        _breadcrumbs = ["ICOSY ADMIN", "Hệ thống"];
     }
 
     public void Dispose()
@@ -428,4 +257,422 @@
     }
 }
 
+<style>
+    .admin-shell {
+        --primary: #004085;
+        --amber: #F39200;
+        --navy: #001B3F;
+        --canvas: #F5F7FB;
+        --border: #E2E8F0;
+        --muted: #64748B;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        background: var(--canvas);
+        color: #0f172a;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
 
+    .admin-shell * { box-sizing: border-box; }
+
+    .admin-sidebar {
+        width: 240px;
+        flex: 0 0 240px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        background: #F8FAFC;
+        border-right: 1px solid var(--border);
+        transition: width .22s ease, flex-basis .22s ease;
+    }
+
+    .admin-sidebar.collapsed {
+        width: 52px;
+        flex-basis: 52px;
+    }
+
+    .admin-sidebar-header {
+        height: 72px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(0,64,133,.05);
+        color: var(--primary);
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: .02em;
+        overflow: hidden;
+    }
+
+    .admin-logo {
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        border-radius: 8px;
+        background: #fff;
+        display: grid;
+        place-items: center;
+        color: var(--primary);
+    }
+
+    .admin-logo .material-symbols-outlined { font-size: 20px; }
+
+    .admin-label {
+        min-width: 0;
+        white-space: nowrap;
+        opacity: 1;
+        transform: translateX(0);
+        transition: opacity .16s ease, transform .16s ease;
+    }
+
+    .admin-sidebar.collapsed .admin-label {
+        width: 0;
+        opacity: 0;
+        overflow: hidden;
+        transform: translateX(-6px);
+        pointer-events: none;
+    }
+
+    .admin-sidebar.collapsed .admin-sidebar-header {
+        justify-content: center;
+        padding: 0;
+    }
+
+    .admin-nav {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px 0;
+    }
+
+    .admin-nav-item {
+        width: 100%;
+        min-height: 38px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+        border: 0;
+        background: transparent;
+        color: #334155;
+        text-decoration: none;
+        text-align: left;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.3;
+        overflow: hidden;
+    }
+
+    .admin-nav-item:hover {
+        background: #f1f5f9;
+        color: var(--primary);
+    }
+
+    .admin-nav-item.active {
+        background: #E8F1FF;
+        color: var(--primary);
+        font-weight: 800;
+    }
+
+    .admin-nav-item > .material-symbols-outlined:first-child {
+        width: 20px;
+        flex: 0 0 20px;
+        font-size: 20px;
+        text-align: center;
+    }
+
+    .admin-nav-item .chev {
+        margin-left: auto;
+        font-size: 16px;
+    }
+
+    .admin-sidebar.collapsed .admin-nav {
+        padding: 18px 0 72px;
+    }
+
+    .admin-sidebar.collapsed .admin-nav-item {
+        height: 44px;
+        min-height: 44px;
+        justify-content: center;
+        padding: 0;
+        gap: 0;
+    }
+
+    .admin-sidebar.collapsed .admin-nav-item .chev {
+        display: none;
+    }
+
+    .admin-subnav {
+        padding: 4px 0 8px;
+        background: #fff;
+    }
+
+    .admin-subitem {
+        position: relative;
+        min-height: 34px;
+        display: flex;
+        align-items: center;
+        padding: 8px 16px 8px 48px;
+        color: #334155;
+        text-decoration: none;
+        font-size: 12px;
+        line-height: 1.25;
+    }
+
+    .admin-subitem:hover {
+        color: var(--primary);
+        background: #f8fafc;
+    }
+
+    .admin-subitem span {
+        position: absolute;
+        left: 32px;
+        width: 14px;
+        height: 14px;
+        border: 1.5px solid var(--primary);
+        border-radius: 999px;
+        background: #fff;
+    }
+
+    .admin-subitem.active {
+        color: var(--amber);
+        font-weight: 800;
+    }
+
+    .admin-subitem.active span {
+        left: 36px;
+        width: 6px;
+        height: 6px;
+        border: 0;
+        background: var(--primary);
+    }
+
+    .admin-sidebar-footer {
+        height: 65px;
+        padding: 16px;
+        border-top: 1px solid #f3f4f6;
+        background: #F8FAFC;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+
+    .admin-sidebar.collapsed .admin-sidebar-footer {
+        height: 58px;
+        padding: 12px 0;
+        justify-content: center;
+    }
+
+    .admin-user {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .admin-user > span:last-child {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .admin-avatar {
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        color: #64748b;
+        display: grid;
+        place-items: center;
+    }
+
+    .admin-avatar .material-symbols-outlined { font-size: 18px; }
+
+    .admin-logout {
+        width: 32px;
+        height: 32px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: #64748b;
+        display: grid;
+        place-items: center;
+    }
+
+    .admin-logout:hover {
+        background: #e5e7eb;
+        color: #ef4444;
+    }
+
+    .admin-logout .material-symbols-outlined { font-size: 19px; }
+
+    .admin-sidebar.collapsed .admin-logout {
+        display: none;
+    }
+
+    .admin-collapse-toggle {
+        position: absolute;
+        left: 12px;
+        bottom: 78px;
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #64748b;
+        display: grid;
+        place-items: center;
+        transition: background-color .15s ease, color .15s ease;
+    }
+
+    .admin-collapse-toggle:hover {
+        background: #e5e7eb;
+        color: var(--primary);
+    }
+
+    .admin-collapse-toggle .material-symbols-outlined {
+        font-size: 20px;
+    }
+
+    .admin-main {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .admin-header {
+        height: 72px;
+        flex: 0 0 72px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        background: rgba(0,64,133,.05);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .admin-header h1 {
+        margin: 0;
+        color: var(--primary);
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .admin-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .admin-notify {
+        position: relative;
+        width: 36px;
+        height: 36px;
+        border: 0;
+        background: transparent;
+        color: #0f172a;
+    }
+
+    .admin-notify .material-symbols-outlined { font-size: 24px; }
+
+    .admin-notify span:last-child {
+        position: absolute;
+        top: 4px;
+        right: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        background: #ef4444;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .admin-reminder {
+        height: 34px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        color: #0f172a;
+        padding: 0 12px;
+    }
+
+    .admin-reminder:hover {
+        border-color: var(--border);
+        background: #f8fafc;
+    }
+
+    .admin-reminder .material-symbols-outlined { font-size: 20px; }
+    .admin-reminder strong { font-size: 14px; }
+
+    .admin-reminder span:last-child {
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        background: #ea580c;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 900;
+    }
+
+    .admin-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 24px;
+    }
+
+    .admin-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 24px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .admin-breadcrumb a {
+        color: var(--muted);
+        text-decoration: none;
+    }
+
+    .admin-breadcrumb strong {
+        color: #0f172a;
+        font-weight: 800;
+    }
+
+    .admin-breadcrumb .material-symbols-outlined {
+        color: #0f172a;
+        font-size: 14px;
+    }
+
+    .admin-content {
+        min-height: calc(100% - 44px);
+    }
+
+    .admin-footer {
+        min-height: 50px;
+        padding: 14px 24px;
+        border-top: 1px solid var(--border);
+        background: #fff;
+        color: #64748b;
+        font-size: 12px;
+    }
+</style>

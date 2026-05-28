@@ -1,0 +1,55 @@
+@inject DynamicPortal.TEST.Services.IMenuService MenuService
+
+@if (_loading)
+{
+    <LoadingState Message="Đang tải menu..." />
+}
+else if (!string.IsNullOrWhiteSpace(_error))
+{
+    <ErrorState Message="@_error" OnRetry="LoadMenuAsync" />
+}
+else
+{
+    <nav class="@Class">
+        <DynamicMenuBranch Items="_roots" />
+    </nav>
+}
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private IReadOnlyList<DynamicPortal.TEST.DTOs.FunctionMenuItemDto> _roots = Array.Empty<DynamicPortal.TEST.DTOs.FunctionMenuItemDto>();
+
+    [Parameter] public string Class { get; set; } = "space-y-1";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadMenuAsync();
+    }
+
+    private async Task LoadMenuAsync()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var flat = (await MenuService.GetMenuAsync()).Where(x => x.DisplayOnMenu).ToList();
+            var byParent = flat.GroupBy(x => x.ParentId ?? string.Empty).ToDictionary(x => x.Key, x => x.OrderBy(y => y.Order).ToList());
+
+            foreach (var item in flat)
+            {
+                item.Children = byParent.TryGetValue(item.FunctionId, out var children) ? children : new();
+            }
+
+            _roots = byParent.TryGetValue(string.Empty, out var roots) ? roots : Array.Empty<DynamicPortal.TEST.DTOs.FunctionMenuItemDto>();
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

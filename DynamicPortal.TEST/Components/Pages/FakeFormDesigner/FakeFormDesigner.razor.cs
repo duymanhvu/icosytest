@@ -262,12 +262,7 @@ public partial class FakeFormDesigner : ComponentBase, IDisposable
             {
                 field.DataSource ??= new FieldDataSource();
             }
-            if (field.Type == "child_table")
-            {
-                field.ChildTable ??= new ChildTableConfig();
-                field.ChildTable.Columns ??= new List<ChildTableColumn>();
-                field.ChildTable.Fields ??= new List<DynamicFormField>();
-            }
+           
             SelectedField = field;
         }
         
@@ -367,14 +362,7 @@ public partial class FakeFormDesigner : ComponentBase, IDisposable
         SyncTemplateToJson();
     }
 
-    private ChildTableConfig EnsureChildTableConfig(DynamicFormField field)
-    {
-        if (field == null) return new ChildTableConfig();
-        field.ChildTable ??= new ChildTableConfig();
-        field.ChildTable.Columns ??= new List<ChildTableColumn>();
-        field.ChildTable.Fields ??= new List<DynamicFormField>();
-        return field.ChildTable;
-    }
+    
 
     private string GetSelectedFieldTypeDisplayName() => GetFieldTypeDisplayName(SelectedField?.Type);
 
@@ -518,91 +506,6 @@ public partial class FakeFormDesigner : ComponentBase, IDisposable
             ds.DependsOn.Add("");
             SyncTemplateToJson();
         }
-    }
-
-    // --- Child Table Property Handlers ---
-    private ChildTableConfig EnsureSelectedChildTableConfig()
-    {
-        if (SelectedField == null) return new ChildTableConfig();
-        SelectedField.ChildTable ??= new ChildTableConfig();
-        SelectedField.ChildTable.Columns ??= new List<ChildTableColumn>();
-        SelectedField.ChildTable.Fields ??= new List<DynamicFormField>();
-        return SelectedField.ChildTable;
-    }
-
-    private string GetSelectedChildTablePopupTitle() => EnsureSelectedChildTableConfig().PopupTitle;
-    private void OnSelectedChildTablePopupTitleChanged(string value) { EnsureSelectedChildTableConfig().PopupTitle = value; SyncTemplateToJson(); }
-
-    private string GetSelectedChildTableAddButtonText() => EnsureSelectedChildTableConfig().AddButtonText;
-    private void OnSelectedChildTableAddButtonTextChanged(string value) { EnsureSelectedChildTableConfig().AddButtonText = value; SyncTemplateToJson(); }
-
-    private int GetSelectedChildTableMinRows() => EnsureSelectedChildTableConfig().MinRows;
-    private void OnSelectedChildTableMinRowsChanged(int value) { EnsureSelectedChildTableConfig().MinRows = value; SyncTemplateToJson(); }
-
-    private int GetSelectedChildTableMaxRowsInput() => EnsureSelectedChildTableConfig().MaxRows ?? 0;
-    private void OnSelectedChildTableMaxRowsChanged(int value) { EnsureSelectedChildTableConfig().MaxRows = value <= 0 ? null : value; SyncTemplateToJson(); }
-
-    private bool GetSelectedChildTableAllowAdd() => EnsureSelectedChildTableConfig().AllowAdd;
-    private void OnSelectedChildTableAllowAddChanged(bool value) { EnsureSelectedChildTableConfig().AllowAdd = value; SyncTemplateToJson(); }
-
-    private bool GetSelectedChildTableAllowEdit() => EnsureSelectedChildTableConfig().AllowEdit;
-    private void OnSelectedChildTableAllowEditChanged(bool value) { EnsureSelectedChildTableConfig().AllowEdit = value; SyncTemplateToJson(); }
-
-    private bool GetSelectedChildTableAllowDelete() => EnsureSelectedChildTableConfig().AllowDelete;
-    private void OnSelectedChildTableAllowDeleteChanged(bool value) { EnsureSelectedChildTableConfig().AllowDelete = value; SyncTemplateToJson(); }
-
-    private int GetSelectedChildTableFieldCount() => EnsureSelectedChildTableConfig().Fields.Count;
-
-    private DynamicFormField? GetSelectedChildTableField(int index)
-    {
-        var fields = EnsureSelectedChildTableConfig().Fields;
-        return (index >= 0 && index < fields.Count) ? fields[index] : null;
-    }
-
-    private string GetSelectedChildTableFieldId(int index) => GetSelectedChildTableField(index)?.Id ?? string.Empty;
-    private void OnSelectedChildTableFieldIdChanged(int index, string value)
-    {
-        var field = GetSelectedChildTableField(index);
-        if (field != null) { field.Id = value; SyncSelectedChildTableColumns(); SyncTemplateToJson(); }
-    }
-
-    private string GetSelectedChildTableFieldLabel(int index) => GetSelectedChildTableField(index)?.Label ?? string.Empty;
-    private void OnSelectedChildTableFieldLabelChanged(int index, string value)
-    {
-        var field = GetSelectedChildTableField(index);
-        if (field != null) { field.Label = value; SyncSelectedChildTableColumns(); SyncTemplateToJson(); }
-    }
-
-    private string GetSelectedChildTableFieldType(int index) => GetSelectedChildTableField(index)?.Type ?? "textbox";
-    private void OnSelectedChildTableFieldTypeChanged(int index, string? value)
-    {
-        var field = GetSelectedChildTableField(index);
-        if (field != null) { field.Type = value ?? "textbox"; SyncTemplateToJson(); }
-    }
-
-    private void AddSelectedChildTableField()
-    {
-        var config = EnsureSelectedChildTableConfig();
-        config.Fields.Add(new DynamicFormField { Id = $"col_{config.Fields.Count + 1}", Type = "textbox", Label = $"Cột {config.Fields.Count + 1}" });
-        SyncSelectedChildTableColumns();
-        SyncTemplateToJson();
-    }
-
-    private void RemoveSelectedChildTableField(int index)
-    {
-        var config = EnsureSelectedChildTableConfig();
-        if (index >= 0 && index < config.Fields.Count)
-        {
-            config.Fields.RemoveAt(index);
-            SyncSelectedChildTableColumns();
-            SyncTemplateToJson();
-        }
-    }
-
-    private void SyncSelectedChildTableColumns()
-    {
-        var config = EnsureSelectedChildTableConfig();
-        config.Columns = config.Fields.Select(f => new ChildTableColumn { FieldId = f.Id, Header = f.Label }).ToList();
     }
 
     // --- Rule Builder Logic ---

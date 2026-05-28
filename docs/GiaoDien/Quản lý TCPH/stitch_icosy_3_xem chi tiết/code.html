@@ -1,0 +1,350 @@
+<!DOCTYPE html><html lang="vi"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Chi tiết Tổ chức phát hành - VConnect Admin</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "bg-canvas": "#F5F7FB",
+                        "status-pending": "#0891B2",
+                        "active-amber": "#F39200",
+                        "text-muted": "#64748B",
+                        "navy-deep": "#001B3F",
+                        "status-success": "#166534",
+                        "primary-ink": "#004085",
+                        "text-heading": "#111827",
+                        "status-error": "#991B1B",
+                        "border-subtle": "#E2E8F0",
+                        "bg-surface": "#FFFFFF"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "sans": ["Inter", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        tr:nth-child(even) { background-color: #FAFCFE; }
+    </style>
+</head>
+<body class="bg-bg-canvas font-sans text-gray-800 antialiased flex h-screen overflow-hidden">
+<!-- Sidebar -->
+<aside class="w-[240px] bg-[#F8FAFC] border-r border-border-subtle flex flex-col flex-shrink-0">
+<div class="h-[72px] flex items-center px-4 border-b border-border-subtle bg-primary-ink/5 gap-2">
+<div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center shadow-sm">
+<i class="fa-solid fa-layer-group text-primary-ink"></i>
+</div>
+<span class="font-bold text-lg text-primary-ink tracking-wide">VCONNECT ADMIN</span>
+</div>
+<nav class="flex-1 overflow-y-auto py-4 no-scrollbar">
+<a class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-50 transition-colors" href="#">
+<i class="fa-solid fa-border-all w-8 text-sm"></i>
+<span class="text-[13px] font-medium">Dashboard</span>
+</a>
+<button class="w-full flex items-center justify-between px-4 py-2 text-gray-600 hover:bg-gray-50">
+<span class="flex items-center">
+<i class="fa-solid fa-gear w-8 text-sm"></i>
+<span class="text-[13px] font-medium">Quản trị hệ thống</span>
+</span>
+<i class="fa-solid fa-chevron-down text-[10px]"></i>
+</button>
+<button class="w-full flex items-center justify-between px-4 py-2 text-gray-600 hover:bg-gray-50">
+<span class="flex items-center">
+<i class="fa-regular fa-file-lines w-8 text-sm"></i>
+<span class="text-[13px] font-medium">Thông tin hồ sơ</span>
+</span>
+<i class="fa-solid fa-chevron-right text-[10px]"></i>
+</button>
+<div class="bg-white">
+<button class="w-full flex items-center justify-between px-4 py-2.5 bg-[#E8F1FF] text-primary-ink">
+<span class="flex items-center font-bold">
+<i class="fa-solid fa-building-columns w-8 text-sm"></i>
+<span class="text-[13px]">Tổ chức phát hành</span>
+</span>
+<i class="fa-solid fa-chevron-down text-[10px]"></i>
+</button>
+<div class="flex flex-col text-[12px]">
+<a class="py-2 pl-12 pr-4 text-gray-600 hover:bg-gray-50" href="#">DS CK chưa gán quyền</a>
+<a class="py-2 pl-12 pr-4 font-bold text-active-amber bg-white flex items-center relative" href="#">
+<span class="absolute left-9 w-1.5 h-1.5 bg-primary-ink rounded-full"></span>
+                    Quản lý TCPH
+                </a>
+<a class="py-2 pl-12 pr-4 text-gray-600 hover:bg-gray-50" href="#">Thông tin gửi TCPH</a>
+<a class="py-2 pl-12 pr-4 text-gray-600 hover:bg-gray-50" href="#">Hồ sơ khác từ TCPH</a>
+<a class="py-2 pl-12 pr-4 text-gray-600 hover:bg-gray-50" href="#">Quản lý mã CK</a>
+<a class="py-2 pl-12 pr-4 text-gray-600 hover:bg-gray-50" href="#">Quản lý biểu phí</a>
+</div>
+</div>
+<button class="w-full flex items-center justify-between px-4 py-2 text-gray-600 hover:bg-gray-50">
+<span class="flex items-center">
+<i class="fa-solid fa-chart-line w-8 text-sm"></i>
+<span class="text-[13px] font-medium">Báo cáo &amp; Tra cứu</span>
+</span>
+<i class="fa-solid fa-chevron-down text-[10px]"></i>
+</button>
+</nav>
+<div class="p-4 border-t border-gray-100 bg-[#F8FAFC] flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
+<i class="fa-solid fa-user text-gray-500 text-xs"></i>
+</div>
+<span class="text-[13px] font-semibold text-gray-700">Nguyễn Văn A</span>
+</div>
+<button class="text-gray-400 hover:text-gray-600 p-2 rounded-md hover:bg-gray-200">
+<i class="fa-solid fa-right-from-bracket text-sm"></i>
+</button>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+<header class="h-[72px] bg-primary-ink/5 flex items-center justify-between px-6 border-b border-border-subtle flex-shrink-0">
+<h1 class="text-xl text-primary-ink font-bold">Quản lý Tổ chức phát hành</h1>
+<div class="flex items-center gap-4">
+<button class="relative p-2 text-gray-900">
+<i class="fa-solid fa-bell text-lg"></i>
+<span class="absolute top-1 right-1 w-4 h-4 bg-red-600 rounded-full text-[10px] text-white flex items-center justify-center font-bold">6</span>
+</button>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-md hover:bg-gray-100 border border-transparent hover:border-border-subtle">
+<i class="fa-regular fa-calendar-check"></i>
+<span class="text-sm font-bold">Nhắc việc</span>
+<span class="w-5 h-5 bg-orange-600 text-white rounded-full text-xs flex items-center justify-center font-black">3</span>
+</button>
+</div>
+</header>
+<div class="flex-1 overflow-y-auto p-4 space-y-4">
+<!-- Breadcrumbs -->
+<nav class="flex items-center gap-2 text-sm font-medium text-text-muted">
+<span class="material-symbols-outlined text-[18px] text-gray-900 cursor-pointer">arrow_back</span>
+<a class="hover:text-primary-ink font-semibold" href="#">Tổ chức phát hành</a>
+<i class="fa-solid fa-chevron-right text-[8px] text-gray-900"></i>
+<a class="hover:text-primary-ink font-semibold" href="#">Quản lý tổ chức phát hành</a>
+<i class="fa-solid fa-chevron-right text-[8px] text-gray-900"></i>
+<span class="text-gray-900 font-bold">Chi tiết - Mã ABC</span>
+</nav>
+<div class="bg-white rounded-xl border border-border-subtle p-6 space-y-8">
+<!-- Section: Thông tin cơ bản -->
+<section>
+<div class="flex items-center bg-[#F8FAFC] rounded-lg mb-6 py-2 px-3 border-b border-gray-100 gap-3">
+<span class="w-[2px] h-5 bg-primary-ink rounded-full"></span>
+<span class="material-symbols-outlined text-[20px] text-primary-ink">info</span>
+<h3 class="text-sm font-bold text-primary-ink">Thông tin cơ bản</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Mã TCPH:</label>
+<div class="text-sm font-semibold text-gray-900">ABC</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Tên TCPH:</label>
+<div class="text-sm font-semibold text-gray-900">Công ty Cổ phần ABC</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Tên trước CPH:</label>
+<div class="text-sm font-semibold text-gray-900">Xí nghiệp Sản xuất ABC</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Loại công ty:</label>
+<div class="text-sm font-semibold text-gray-900">Công ty Cổ phần</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Tên tiếng anh:</label>
+<div class="text-sm font-semibold text-gray-900">ABC Joint Stock Company</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Tên viết tắt:</label>
+<div class="text-sm font-semibold text-gray-900">ABC CORP</div>
+</div>
+<div class="lg:col-span-2 flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Trụ sở chính:</label>
+<div class="text-sm font-semibold text-gray-900">123 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Miền:</label>
+<div class="text-sm font-semibold text-gray-900">Miền Nam</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Tỉnh/TP:</label>
+<div class="text-sm font-semibold text-gray-900">TP. Hồ Chí Minh</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Số điện thoại:</label>
+<div class="text-sm font-semibold text-gray-900">028 1234 5678</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Fax:</label>
+<div class="text-sm font-semibold text-gray-900">028 1234 5679</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Email:</label>
+<div class="text-sm font-semibold text-gray-900">contact@abc-corp.vn</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Website:</label>
+<div class="text-sm font-semibold text-gray-900">www.abc-corp.vn</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Mã số thuế:</label>
+<div class="text-sm font-semibold text-gray-900">0102030405</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Giấy ĐKKD:</label>
+<div class="text-sm font-semibold text-gray-900">0301234567</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Nơi cấp:</label>
+<div class="text-sm font-semibold text-gray-900">Sở KH&amp;ĐT TP. Hồ Chí Minh</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Cấp lần đầu:</label>
+<div class="text-sm font-semibold text-gray-900">01/02/2026</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Thay đổi lần:</label>
+<div class="text-sm font-semibold text-gray-900">0</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Giấy ĐKKD TĐ:</label>
+<div class="text-sm font-semibold text-gray-900">--</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Nơi cấp TĐ:</label>
+<div class="text-sm font-semibold text-gray-900">--</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Ngày cấp TĐ:</label>
+<div class="text-sm font-semibold text-gray-900">--</div>
+</div>
+</div>
+</section>
+<!-- Section: Tài chính & Ngân hàng -->
+<section>
+<div class="flex items-center bg-[#F8FAFC] rounded-lg mb-6 py-2 px-3 border-b border-gray-100 gap-3">
+<span class="w-[2px] h-5 bg-primary-ink rounded-full"></span>
+<span class="material-symbols-outlined text-[20px] text-primary-ink">payments</span>
+<h3 class="text-sm font-bold text-primary-ink">Tài chính &amp; Ngân hàng</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Vốn điều lệ:</label>
+<div class="text-sm font-semibold text-gray-900">1,000,000,000,000</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Vốn thực góp:</label>
+<div class="text-sm font-semibold text-gray-900">1,000,000,000,000</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Số TK ngân hàng:</label>
+<div class="text-sm font-semibold text-gray-900">1234567890</div>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0">Tại ngân hàng:</label>
+<div class="text-sm font-semibold text-gray-900">Ngân hàng TMCP ABC - CN TP.HCM</div>
+</div>
+</div>
+</section>
+<!-- Section: Thông tin quản lý & Liên hệ -->
+<section>
+<div class="flex items-center bg-[#F8FAFC] rounded-lg mb-6 py-2 px-3 border-b border-gray-100 gap-3">
+<span class="w-[2px] h-5 bg-primary-ink rounded-full"></span>
+<span class="material-symbols-outlined text-[20px] text-primary-ink">groups</span>
+<h3 class="text-sm font-bold text-primary-ink">Thông tin quản lý &amp; Liên hệ</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">Chủ tịch HĐQT:</label>
+<div class="text-sm font-semibold text-gray-900">Trần Văn B</div>
+</div>
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">Tổng giám đốc:</label>
+<div class="text-sm font-semibold text-gray-900">Lê Văn C</div>
+</div>
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">Thông tin CA đại diện của DN:</label>
+<div class="text-sm font-semibold text-gray-900">--</div>
+</div>
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">Người ĐDPL 1:</label>
+<div class="text-sm font-semibold text-gray-900">Nguyễn Văn D</div>
+</div>
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">Chức vụ:</label>
+<div class="text-sm font-semibold text-gray-900">Giám đốc Tài chính</div>
+</div>
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">Người ĐDPL 2:</label>
+<div class="text-sm font-semibold text-gray-900">--</div>
+</div>
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">Chức vụ 2:</label>
+<div class="text-sm font-semibold text-gray-900">--</div>
+</div>
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">Người ĐD ủy quyền VSD:</label>
+<div class="text-sm font-semibold text-gray-900">Phạm Văn E</div>
+</div>
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">Chức vụ Người ĐD ủy quyền VSD:</label>
+<div class="text-sm font-semibold text-gray-900">Trưởng phòng ĐK</div>
+</div>
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">Lãnh đạo ĐD liên hệ với VSD:</label>
+<div class="text-sm font-semibold text-gray-900">Trần Văn F</div>
+</div>
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">SĐT Lãnh đạo:</label>
+<div class="text-sm font-semibold text-gray-900">090 123 4567</div>
+</div>
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">Nhân viên ĐD liên hệ với VSD:</label>
+<div class="text-sm font-semibold text-gray-900">Hoàng Văn G</div>
+</div>
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">SĐT Nhân viên:</label>
+<div class="text-sm font-semibold text-gray-900">090 987 6543</div>
+</div>
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">Trạng thái:</label>
+<div>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-100 text-status-success">
+
+                                Hoạt động
+                            </span>
+</div>
+</div>
+<div class="flex items-start gap-2">
+<label class="text-xs font-bold text-text-muted w-32 flex-shrink-0 leading-tight">Nhận thông báo qua email:</label>
+<div class="text-sm font-semibold text-gray-900">Có</div>
+</div>
+</div>
+</section>
+<!-- Footer Actions -->
+<div class="flex justify-end pt-6 border-t border-gray-100 gap-3">
+<button class="px-6 py-2 border border-border-subtle text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-colors">Quay lại</button>
+<button class="px-6 py-2 bg-primary-ink text-white rounded-lg text-sm font-semibold hover:bg-primary-ink/90 flex items-center transition-colors">
+<i class="fa-solid fa-pen-to-square mr-2 text-xs"></i>
+                    Chỉnh sửa
+                </button>
+</div>
+</div>
+<footer class="pt-4 text-[11px] text-gray-400">
+            © 2026 VSDC - Hệ thống Quản trị Hồ sơ Nghiệp vụ | Phiên bản 2.4.0
+        </footer>
+</div>
+</main>
+</body></html>

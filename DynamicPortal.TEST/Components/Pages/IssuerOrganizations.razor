@@ -1,0 +1,308 @@
+@page "/issuer/organizations"
+@layout LoginLayout
+@using DynamicPortal.TEST.Services
+@using DynamicPortal.TEST.State
+@inject NavigationManager Navigation
+@inject UserSessionState SessionState
+@inject IAuthService AuthService
+
+<PageTitle>Quản lý Tổ chức phát hành - ICOSY ADMIN</PageTitle>
+
+<div class="tcph-page">
+    <aside class="tcph-sidebar @(_isSidebarCollapsed ? "collapsed" : "")">
+        <div class="tcph-sidebar-header">
+            <div class="tcph-logo"><span class="material-symbols-outlined">layers</span></div>
+            <span class="tcph-label">ICOSY ADMIN</span>
+        </div>
+
+        <nav class="tcph-nav">
+            <a class="tcph-nav-item" href="/" title="Dashboard"><span class="material-symbols-outlined">dashboard</span><span class="tcph-label">Dashboard</span></a>
+            <button class="tcph-nav-item" type="button" title="Quản trị hệ thống"><span class="material-symbols-outlined">settings</span><span class="tcph-label">Quản trị hệ thống</span><span class="material-symbols-outlined chev">expand_more</span></button>
+            <button class="tcph-nav-item" type="button" title="Thông tin hồ sơ"><span class="material-symbols-outlined">description</span><span class="tcph-label">Thông tin hồ sơ</span><span class="material-symbols-outlined chev">chevron_right</span></button>
+
+            <div>
+                <button class="tcph-nav-item active-group" type="button" title="Tổ chức phát hành" @onclick="ExpandSidebar"><span class="material-symbols-outlined">account_balance</span><span class="tcph-label">Tổ chức phát hành</span><span class="material-symbols-outlined chev">expand_more</span></button>
+                @if (!_isSidebarCollapsed)
+                {
+                    <a class="tcph-subitem" href="#">DS CK chưa gán quyền</a>
+                    <a class="tcph-subitem active" href="/issuer/organizations"><span></span>Quản lý TCPH</a>
+                    <a class="tcph-subitem" href="#">Thông tin gửi TCPH</a>
+                    <a class="tcph-subitem" href="#">Hồ sơ khác từ TCPH</a>
+                    <a class="tcph-subitem" href="#">Quản lý mã CK</a>
+                    <a class="tcph-subitem" href="#">Quản lý biểu phí</a>
+                }
+            </div>
+
+            <button class="tcph-nav-item" type="button" title="Báo cáo & Tra cứu"><span class="material-symbols-outlined">monitoring</span><span class="tcph-label">Báo cáo & Tra cứu</span><span class="material-symbols-outlined chev">expand_more</span></button>
+            <button class="tcph-nav-item" type="button" title="Quản trị tin tức"><span class="material-symbols-outlined">newspaper</span><span class="tcph-label">Quản trị tin tức</span><span class="material-symbols-outlined chev">expand_more</span></button>
+        </nav>
+
+        <div class="tcph-sidebar-footer">
+            <div class="tcph-user">
+                <div class="tcph-avatar"><span class="material-symbols-outlined">person</span></div>
+                <span class="tcph-label">@DisplayName</span>
+            </div>
+            <button class="tcph-logout" type="button" title="Đăng xuất" @onclick="HandleLogoutAsync"><span class="material-symbols-outlined">logout</span></button>
+        </div>
+
+        <button class="tcph-collapse-toggle" type="button" title="@(_isSidebarCollapsed ? "Mở rộng menu" : "Thu gọn menu")" @onclick="ToggleSidebar">
+            <span class="material-symbols-outlined">@(_isSidebarCollapsed ? "chevron_right" : "chevron_left")</span>
+        </button>
+    </aside>
+
+    <main class="tcph-main">
+        <header class="tcph-header">
+            <h1>Quản lý Tổ chức phát hành</h1>
+            <div class="tcph-header-actions">
+                <button class="tcph-notify" type="button"><span class="material-symbols-outlined">notifications</span><span>6</span></button>
+                <button class="tcph-reminder" type="button"><span class="material-symbols-outlined">event_available</span><strong>Nhắc việc</strong><span>3</span></button>
+            </div>
+        </header>
+
+        <div class="tcph-body">
+            <div class="tcph-toolbar">
+                <nav class="tcph-breadcrumb">
+                    <a href="#">Tổ chức phát hành</a>
+                    <span class="material-symbols-outlined">chevron_right</span>
+                    <a href="#">Quản lý tổ chức phát hành</a>
+                    <span class="material-symbols-outlined">chevron_right</span>
+                    <strong>Danh sách</strong>
+                </nav>
+                <label class="tcph-version-search">
+                    <span class="material-symbols-outlined">search</span>
+                    <input placeholder="Nhập mã phiên bản" />
+                </label>
+            </div>
+
+            <section class="tcph-filter">
+                <label><span>Mã chứng khoán/ TCPH</span><input placeholder="--Nhập mã CK/ TCPH--" /></label>
+                <label><span>Miền</span><select><option>--Chọn Miền--</option><option>Miền Bắc</option><option>Miền Nam</option></select></label>
+                <label><span>Tỉnh/TP</span><select><option>--Chọn Tỉnh/TP--</option><option>Hà Nội</option><option>TP. Hồ Chí Minh</option><option>Hưng Yên</option></select></label>
+                <button class="tcph-search-button" type="button"><span class="material-symbols-outlined">search</span><span>Tìm kiếm</span></button>
+            </section>
+
+            <div class="tcph-actionbar">
+                <button class="tcph-import" type="button"><span class="material-symbols-outlined">upload</span><span>Import Excel</span></button>
+                <button class="tcph-add" type="button"><span class="material-symbols-outlined">add</span><span>Thêm</span></button>
+            </div>
+
+            <section class="tcph-table-card">
+                <div class="tcph-table-wrap">
+                    <table class="tcph-table">
+                        <thead>
+                            <tr>
+                                <th class="center">STT</th>
+                                <th>Mã TCPH</th>
+                                <th>Tên TCPH</th>
+                                <th>Tên tiếng anh</th>
+                                <th>Địa chỉ</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày tạo</th>
+                                <th>Miền</th>
+                                <th>Tỉnh/TP</th>
+                                <th class="center">Email</th>
+                                <th class="center">Chức năng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Issuers)
+                            {
+                                <tr>
+                                    <td class="center muted">@item.Index</td>
+                                    <td class="code">@item.Code</td>
+                                    <td>@item.Name</td>
+                                    <td>@item.EnglishName</td>
+                                    <td>@item.Address</td>
+                                    <td><span class="status @(item.Active ? "active" : "inactive")">@item.Status</span></td>
+                                    <td>@item.CreatedDate</td>
+                                    <td>@item.Region</td>
+                                    <td>@item.Province</td>
+                                    <td class="center"><span class="material-symbols-outlined @(item.HasEmail ? "email-ok" : "email-missing")">@(item.HasEmail ? "check" : "close")</span></td>
+                                    <td class="center">
+                                        <div class="row-actions">
+                                            <button type="button" title="Xem chi tiết"><span class="material-symbols-outlined">visibility</span></button>
+                                            <button type="button" title="Chỉnh sửa"><span class="material-symbols-outlined">edit_square</span></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="tcph-pagination">
+                    <div>Hiển thị 1 - 10 trong số 120</div>
+                    <div class="tcph-pagination-right">
+                        <button class="tcph-export" type="button"><span class="material-symbols-outlined">file_download</span><span>Kết xuất</span></button>
+                        <div class="tcph-pages">
+                            <button type="button" disabled><span class="material-symbols-outlined">chevron_left</span></button>
+                            <button type="button">1</button>
+                            <button class="active" type="button">2</button>
+                            <button type="button">3</button>
+                            <span>...</span>
+                            <button type="button">12</button>
+                            <button type="button"><span class="material-symbols-outlined">chevron_right</span></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="tcph-footer">© 2026 VSDC - Hệ thống Quản trị Hồ sơ Nghiệp vụ | Phiên bản 2.4.0</footer>
+        </div>
+    </main>
+</div>
+
+@code {
+    private bool _isSidebarCollapsed;
+    private string DisplayName => SessionState.CurrentUser?.DisplayName ?? "Nguyễn Văn A";
+
+    protected override void OnInitialized()
+    {
+        if (!SessionState.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/login", replace: true);
+        }
+    }
+
+    private async Task HandleLogoutAsync()
+    {
+        await AuthService.LogoutAsync();
+        Navigation.NavigateTo("/login", replace: true);
+    }
+
+    private void ToggleSidebar()
+    {
+        _isSidebarCollapsed = !_isSidebarCollapsed;
+    }
+
+    private void ExpandSidebar()
+    {
+        if (_isSidebarCollapsed)
+        {
+            _isSidebarCollapsed = false;
+        }
+    }
+
+    private static readonly IReadOnlyList<IssuerRow> Issuers =
+    [
+        new(1, "ABC", "Công ty Cổ phần ABC", "ABC Joint Stock Company", "123 Nguyễn Huệ, Quận 1", true, "Hoạt động", "10/01/2026", "Miền Nam", "TP. Hồ Chí Minh", true),
+        new(2, "XYZ", "Tập đoàn Công nghệ XYZ", "XYZ Tech Group", "456 Duy Tân, Cầu Giấy", true, "Hoạt động", "15/02/2026", "Miền Bắc", "Hà Nội", false),
+        new(3, "MBB", "Ngân hàng TMCP Quân Đội", "Military Commercial JSB", "Số 21 Cát Linh, Đống Đa", true, "Hoạt động", "20/03/2026", "Miền Bắc", "Hà Nội", true),
+        new(4, "VIC", "Tập đoàn Vingroup", "Vingroup JSB", "Số 7 Bằng Lăng 1, Long Biên", true, "Hoạt động", "05/05/2026", "Miền Bắc", "Hà Nội", true),
+        new(5, "FPT", "Công ty Cổ phần FPT", "FPT Corporation", "Tòa nhà FPT, Phố Duy Tân", true, "Hoạt động", "12/06/2026", "Miền Bắc", "Hà Nội", true),
+        new(6, "VCB", "Ngân hàng Vietcombank", "Vietcombank", "198 Trần Quang Khải", true, "Hoạt động", "22/07/2026", "Miền Bắc", "Hà Nội", true),
+        new(7, "VNM", "Công ty CP Sữa Việt Nam", "Vinamilk", "10 Tân Trào, Quận 7", false, "Ngừng hoạt động", "01/08/2026", "Miền Nam", "TP. Hồ Chí Minh", false),
+        new(8, "MWG", "Thế Giới Di Động", "Mobile World", "Khu CNC, Quận 9", true, "Hoạt động", "14/09/2026", "Miền Nam", "TP. Hồ Chí Minh", true),
+        new(9, "GAS", "PV GAS", "PV GAS", "673 Nguyễn Hữu Thọ", true, "Hoạt động", "30/10/2026", "Miền Nam", "TP. Hồ Chí Minh", true),
+        new(10, "HPG", "Tập đoàn Hòa Phát", "Hoa Phat Group", "KCN Phố Nối A", true, "Hoạt động", "15/11/2026", "Miền Bắc", "Hưng Yên", false)
+    ];
+
+    private sealed record IssuerRow(int Index, string Code, string Name, string EnglishName, string Address, bool Active, string Status, string CreatedDate, string Region, string Province, bool HasEmail);
+}
+
+<style>
+    .tcph-page { --primary:#004085; --amber:#F39200; --navy:#001B3F; --canvas:#F5F7FB; --border:#E2E8F0; --muted:#64748B; --danger:#991B1B; --success:#166534; --cyan:#0891B2; height:100vh; overflow:hidden; display:flex; background:var(--canvas); color:#1f2937; font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .tcph-page * { box-sizing:border-box; }
+    .tcph-sidebar { width:240px; flex:0 0 240px; height:100%; display:flex; flex-direction:column; position:relative; background:#F8FAFC; border-right:1px solid var(--border); transition:width .22s ease, flex-basis .22s ease; }
+    .tcph-sidebar.collapsed { width:52px; flex-basis:52px; }
+    .tcph-sidebar-header { height:72px; display:flex; align-items:center; gap:8px; padding:0 16px; border-bottom:1px solid var(--border); background:rgba(0,64,133,.05); color:var(--primary); font-size:18px; font-weight:700; letter-spacing:.025em; overflow:hidden; }
+    .tcph-sidebar.collapsed .tcph-sidebar-header { justify-content:center; padding:0; }
+    .tcph-logo { width:32px; height:32px; flex:0 0 32px; border-radius:8px; background:#fff; display:grid; place-items:center; }
+    .tcph-logo .material-symbols-outlined { font-size:20px; }
+    .tcph-label { min-width:0; white-space:nowrap; opacity:1; transform:translateX(0); transition:opacity .16s ease, transform .16s ease; }
+    .tcph-sidebar.collapsed .tcph-label { width:0; opacity:0; overflow:hidden; transform:translateX(-6px); pointer-events:none; }
+    .tcph-nav { flex:1; overflow-y:auto; padding:16px 0; }
+    .tcph-sidebar.collapsed .tcph-nav { padding:18px 0 72px; }
+    .tcph-nav-item { width:100%; height:38px; display:flex; align-items:center; gap:12px; padding:0 16px; border:0; background:transparent; color:#4b5563; text-decoration:none; font-size:13px; font-weight:500; text-align:left; overflow:hidden; transition:background-color .15s,color .15s; }
+    .tcph-nav-item:hover { background:#f9fafb; color:#111827; }
+    .tcph-nav-item > .material-symbols-outlined:first-child { width:20px; flex:0 0 20px; font-size:20px; text-align:center; }
+    .tcph-nav-item.active-group { height:42px; background:#E8F1FF; color:var(--primary); font-weight:700; }
+    .tcph-nav-item .chev { margin-left:auto; font-size:16px; }
+    .tcph-sidebar.collapsed .tcph-nav-item { height:44px; min-height:44px; justify-content:center; padding:0; gap:0; }
+    .tcph-sidebar.collapsed .tcph-nav-item .chev { display:none; }
+    .tcph-subitem { position:relative; display:flex; align-items:center; min-height:34px; padding:8px 16px 8px 48px; background:#fff; color:#4b5563; text-decoration:none; font-size:12px; line-height:1.25; }
+    .tcph-subitem.active { color:var(--amber); font-weight:700; }
+    .tcph-subitem.active span { position:absolute; left:36px; width:6px; height:6px; border-radius:999px; background:var(--primary); }
+    .tcph-sidebar-footer { height:65px; padding:16px; border-top:1px solid #f3f4f6; background:#F8FAFC; display:flex; align-items:center; justify-content:space-between; overflow:hidden; }
+    .tcph-sidebar.collapsed .tcph-sidebar-footer { height:58px; padding:12px 0; justify-content:center; }
+    .tcph-user { min-width:0; display:flex; align-items:center; gap:8px; color:#374151; font-size:13px; font-weight:600; }
+    .tcph-user span:last-child { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    .tcph-avatar { width:32px; height:32px; flex:0 0 32px; border-radius:999px; background:#e5e7eb; display:grid; place-items:center; color:#6b7280; }
+    .tcph-avatar .material-symbols-outlined { font-size:18px; }
+    .tcph-logout { width:32px; height:32px; border:0; border-radius:6px; background:transparent; color:#9ca3af; display:grid; place-items:center; }
+    .tcph-logout:hover { background:#e5e7eb; color:#4b5563; }
+    .tcph-logout .material-symbols-outlined { font-size:19px; }
+    .tcph-sidebar.collapsed .tcph-logout { display:none; }
+    .tcph-collapse-toggle { position:absolute; left:12px; bottom:78px; width:28px; height:28px; border:0; border-radius:8px; background:transparent; color:#64748b; display:grid; place-items:center; transition:background-color .15s ease, color .15s ease; }
+    .tcph-collapse-toggle:hover { background:#e5e7eb; color:var(--primary); }
+    .tcph-collapse-toggle .material-symbols-outlined { font-size:20px; }
+    .tcph-main { min-width:0; flex:1; display:flex; flex-direction:column; overflow:hidden; }
+    .tcph-header { height:72px; flex:0 0 72px; padding:0 24px; border-bottom:1px solid var(--border); background:rgba(0,64,133,.05); display:flex; align-items:center; justify-content:space-between; }
+    .tcph-header h1 { margin:0; color:var(--primary); font-size:20px; font-weight:700; }
+    .tcph-header-actions { display:flex; align-items:center; gap:16px; }
+    .tcph-notify { position:relative; width:36px; height:36px; border:0; background:transparent; color:#111827; }
+    .tcph-notify .material-symbols-outlined { font-size:24px; }
+    .tcph-notify span:last-child { position:absolute; top:4px; right:3px; width:16px; height:16px; border-radius:999px; background:#dc2626; color:#fff; display:grid; place-items:center; font-size:10px; font-weight:700; }
+    .tcph-reminder { height:34px; display:flex; align-items:center; gap:8px; padding:0 12px; border:1px solid transparent; border-radius:6px; background:transparent; color:#111827; }
+    .tcph-reminder:hover { background:#f3f4f6; border-color:var(--border); }
+    .tcph-reminder .material-symbols-outlined { font-size:20px; }
+    .tcph-reminder strong { font-size:14px; }
+    .tcph-reminder span:last-child { width:20px; height:20px; border-radius:999px; background:#ea580c; color:#fff; display:grid; place-items:center; font-size:12px; font-weight:900; }
+    .tcph-body { flex:1; min-height:0; overflow-y:auto; padding:24px; display:flex; flex-direction:column; gap:16px; }
+    .tcph-toolbar,.tcph-actionbar,.tcph-pagination,.tcph-pagination-right,.tcph-pages,.row-actions { display:flex; align-items:center; }
+    .tcph-toolbar { justify-content:space-between; gap:16px; }
+    .tcph-breadcrumb { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:14px; font-weight:500; }
+    .tcph-breadcrumb a { color:var(--muted); text-decoration:none; font-weight:600; }
+    .tcph-breadcrumb strong { color:#111827; font-weight:700; }
+    .tcph-breadcrumb .material-symbols-outlined { color:#111827; font-size:14px; }
+    .tcph-version-search { position:relative; width:320px; margin:0; }
+    .tcph-version-search .material-symbols-outlined { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#9ca3af; font-size:19px; }
+    .tcph-version-search input { width:100%; height:42px; border:1px solid var(--border); border-radius:999px; background:#fff; color:#111827; font-size:14px; outline:none; padding:0 16px 0 40px; }
+    .tcph-version-search input:focus,.tcph-filter input:focus,.tcph-filter select:focus { border-color:var(--primary); box-shadow:0 0 0 4px rgba(0,64,133,.1); }
+    .tcph-filter { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:end; gap:24px; padding:24px; background:#fff; border:1px solid var(--border); border-radius:16px; }
+    .tcph-filter label { display:flex; flex-direction:column; gap:6px; margin:0; }
+    .tcph-filter label span { color:#374151; font-size:13px; font-weight:600; }
+    .tcph-filter input,.tcph-filter select { width:100%; height:42px; border:1px solid var(--border); border-radius:10px; background:#fff; color:#111827; font-size:14px; outline:none; padding:0 12px; }
+    .tcph-filter select { color:#9ca3af; }
+    .tcph-search-button,.tcph-add { height:42px; border:0; border-radius:8px; background:var(--primary); color:#fff; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-size:14px; font-weight:600; }
+    .tcph-search-button:hover,.tcph-add:hover { background:var(--navy); }
+    .tcph-search-button .material-symbols-outlined,.tcph-import .material-symbols-outlined,.tcph-add .material-symbols-outlined { font-size:20px; }
+    .tcph-actionbar { justify-content:space-between; }
+    .tcph-import,.tcph-add { padding:0 16px; box-shadow:0 1px 2px rgba(15,23,42,.08); }
+    .tcph-import { height:38px; border:0; border-radius:8px; background:var(--cyan); color:#fff; display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600; }
+    .tcph-import:hover { opacity:.9; }
+    .tcph-add { min-width:110px; height:38px; padding:0 32px; }
+    .tcph-table-card { min-height:0; flex:1; display:flex; flex-direction:column; overflow:hidden; background:#fff; border:1px solid var(--border); border-radius:16px; }
+    .tcph-table-wrap { flex:1; min-height:0; overflow:auto; }
+    .tcph-table { width:100%; border-collapse:collapse; text-align:left; color:#374151; font-size:13px; white-space:nowrap; }
+    .tcph-table thead th { position:sticky; top:0; z-index:2; padding:16px; background:var(--border); color:#1A1C1E; font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+    .tcph-table tbody tr { height:52px; border-bottom:1px solid #f3f4f6; }
+    .tcph-table tbody tr:nth-child(even) { background:#FAFCFE; }
+    .tcph-table tbody tr:hover { background:#f9fafb; }
+    .tcph-table td { padding:0 16px; }
+    .center { text-align:center; }
+    .muted { color:#6b7280; }
+    .code { color:#111827; font-weight:600; }
+    .status { font-weight:600; }
+    .status.active { color:var(--success); }
+    .status.inactive,.email-missing { color:var(--danger); }
+    .email-ok { color:#16a34a; }
+    .tcph-table td > .material-symbols-outlined { font-size:20px; font-weight:700; vertical-align:middle; }
+    .row-actions { justify-content:center; gap:8px; }
+    .row-actions button { width:32px; height:32px; border:0; border-radius:999px; background:transparent; color:#374151; display:grid; place-items:center; transition:background-color .15s,color .15s; }
+    .row-actions button:hover { background:rgba(0,64,133,.1); color:var(--primary); }
+    .row-actions .material-symbols-outlined { font-size:19px; }
+    .tcph-pagination { min-height:65px; padding:16px; border-top:1px solid #f3f4f6; justify-content:space-between; color:#6b7280; font-size:14px; }
+    .tcph-pagination-right { gap:24px; }
+    .tcph-export { border:0; background:transparent; color:var(--primary); display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; }
+    .tcph-export .material-symbols-outlined { font-size:20px; }
+    .tcph-pages { gap:4px; }
+    .tcph-pages button { width:32px; height:32px; border:0; border-radius:6px; background:transparent; color:#374151; display:grid; place-items:center; font-weight:500; }
+    .tcph-pages button:hover:not(:disabled):not(.active) { background:#f3f4f6; }
+    .tcph-pages button:disabled { opacity:.3; }
+    .tcph-pages button.active { background:var(--primary); color:#fff; }
+    .tcph-pages .material-symbols-outlined { font-size:18px; }
+    .tcph-pages > span { padding:0 4px; color:#d1d5db; }
+    .tcph-footer { padding-top:8px; color:#9ca3af; font-size:11px; }
+    @@media (max-width:1100px) { .tcph-filter { grid-template-columns:repeat(2,minmax(0,1fr)); } .tcph-toolbar { align-items:flex-start; flex-direction:column; } .tcph-version-search { width:100%; max-width:420px; } }
+</style>

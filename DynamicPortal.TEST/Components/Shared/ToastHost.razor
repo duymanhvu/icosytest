@@ -1,0 +1,48 @@
+@implements IDisposable
+@inject DynamicPortal.TEST.Services.ToastService ToastService
+
+<div class="fixed right-4 top-4 z-[100] flex w-80 flex-col gap-2">
+    @foreach (var toast in ToastService.Messages)
+    {
+        <div class="rounded border bg-white px-4 py-3 text-sm shadow-lg @KindClass(toast.Kind)">
+            <div class="flex items-start gap-3">
+                <div class="flex-1">
+                    @if (!string.IsNullOrWhiteSpace(toast.Title))
+                    {
+                        <div class="font-bold">@toast.Title</div>
+                    }
+                    <div>@toast.Message</div>
+                </div>
+                <button type="button" class="text-slate-400 hover:text-slate-700" @onclick="() => ToastService.Dismiss(toast.Id)">×</button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        ToastService.Changed += HandleChanged;
+    }
+
+    private void HandleChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private static string KindClass(DynamicPortal.TEST.Services.ToastKind kind)
+    {
+        return kind switch
+        {
+            DynamicPortal.TEST.Services.ToastKind.Success => "border-green-200 text-green-700",
+            DynamicPortal.TEST.Services.ToastKind.Error => "border-red-200 text-red-700",
+            DynamicPortal.TEST.Services.ToastKind.Warning => "border-orange-200 text-orange-700",
+            _ => "border-blue-200 text-blue-700"
+        };
+    }
+
+    public void Dispose()
+    {
+        ToastService.Changed -= HandleChanged;
+    }
+}

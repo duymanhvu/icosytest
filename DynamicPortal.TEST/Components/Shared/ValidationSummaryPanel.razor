@@ -1,0 +1,29 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+@if (_messages.Count > 0)
+{
+    <div class="mb-3 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div class="font-semibold">@Title</div>
+        <ul class="mt-2 list-disc pl-5">
+            @foreach (var message in _messages)
+            {
+                <li>@message</li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<string> _messages = Array.Empty<string>();
+
+    [CascadingParameter] private EditContext? CurrentEditContext { get; set; }
+
+    [Parameter] public string Title { get; set; } = "Vui lòng kiểm tra lại thông tin";
+
+    [Parameter] public IReadOnlyList<string>? Messages { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _messages = Messages ?? CurrentEditContext?.GetValidationMessages().ToList() ?? Array.Empty<string>().ToList();
+    }
+}

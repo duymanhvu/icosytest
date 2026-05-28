@@ -1,0 +1,18 @@
+@inject DynamicPortal.TEST.Services.IPermissionService PermissionService
+
+@if (PermissionService.HasPermission(FunctionId))
+{
+    @ChildContent
+}
+else if (DeniedContent is not null)
+{
+    @DeniedContent
+}
+
+@code {
+    [Parameter] public string? FunctionId { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public RenderFragment? DeniedContent { get; set; }
+}

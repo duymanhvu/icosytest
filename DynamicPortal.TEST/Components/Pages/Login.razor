@@ -1,0 +1,342 @@
+@page "/login"
+@layout LoginLayout
+@using DynamicPortal.TEST.DTOs
+@using DynamicPortal.TEST.Services
+@using DynamicPortal.TEST.State
+@inject IAuthService AuthService
+@inject UserSessionState SessionState
+@inject NavigationManager Navigation
+
+<PageTitle>VConnect - Đăng nhập</PageTitle>
+
+<div class="vsd-login-page">
+    <main>
+        <div class="wrap">
+            <div class="head">
+                <div class="logo">
+                    <img src="favicon.png" alt="VSD logo" />
+                </div>
+                <p class="brand">VConnect</p>
+                <h1>Quản lý hồ sơ nghiệp vụ</h1>
+            </div>
+
+            <section class="card" aria-label="Đăng nhập">
+                <form @onsubmit="HandleLoginAsync" @onsubmit:preventDefault="true">
+                    <div class="field">
+                        <label for="username">Tên đăng nhập</label>
+                        <div class="input-wrap">
+                            <svg class="lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                            <input id="username" name="username" type="text" autocomplete="username" placeholder="Nhập tên đăng nhập" required @bind="_username" disabled="@_isSubmitting" />
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Mật khẩu</label>
+                        <div class="input-wrap pwd">
+                            <svg class="lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                            <input id="password" name="password" type="@(_showPassword ? "text" : "password")" autocomplete="current-password" placeholder="Nhập mật khẩu" required @bind="_password" disabled="@_isSubmitting" />
+                            <button type="button" class="toggle" aria-label="@(_showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu")" @onclick="TogglePassword" disabled="@_isSubmitting">
+                                @if (_showPassword)
+                                {
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" /></svg>
+                                }
+                                else
+                                {
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
+                                }
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row"><a href="#">Quên mật khẩu?</a></div>
+
+                    @if (!string.IsNullOrWhiteSpace(_errorMessage))
+                    {
+                        <div class="login-error" role="alert">@_errorMessage</div>
+                    }
+
+                    <button class="submit" type="submit" disabled="@_isSubmitting">
+                        @(_isSubmitting ? "Đang đăng nhập..." : "Đăng nhập")
+                    </button>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="org">TỔNG CÔNG TY LƯU KÝ VÀ BÙ TRỪ CHỨNG KHOÁN VIỆT NAM</div>
+        <div>Địa chỉ: Số 112 đường Hoàng Quốc Việt, Phường Nghĩa Đô, Thành phố Hà Nội</div>
+        <div>Điện thoại: (84-24) 3 9747123 + (84-24)</div>
+    </footer>
+</div>
+
+@code {
+    private string _username = "nvs_bacnd_vsd";
+    private string _password = "12345@Abc";
+    private string? _errorMessage;
+    private bool _showPassword;
+    private bool _isSubmitting;
+
+    protected override void OnInitialized()
+    {
+        if (SessionState.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/");
+        }
+    }
+
+    private void TogglePassword()
+    {
+        _showPassword = !_showPassword;
+    }
+
+    private async Task HandleLoginAsync()
+    {
+        _errorMessage = null;
+        _isSubmitting = true;
+
+        var result = await AuthService.LoginAsync(new LoginRequestDto
+        {
+            Username = _username,
+            Password = _password,
+            GrantType = "password",
+            RefreshToken = string.Empty
+        });
+
+        _isSubmitting = false;
+
+        if (result.Success)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        _errorMessage = string.IsNullOrWhiteSpace(result.Message)
+            ? "Đăng nhập không thành công."
+            : result.Message;
+    }
+}
+
+<style>
+    .vsd-login-page, .vsd-login-page *::before, .vsd-login-page *::after {
+        box-sizing: border-box;
+    }
+
+    .vsd-login-page {
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --foreground: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #1d4ed8;
+        --primary-foreground: #ffffff;
+        --ring: rgba(29,78,216,.25);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        font-size: 16px;
+        color: var(--foreground);
+        background: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 50%, #e2e8f0 100%);
+    }
+
+    .vsd-login-page main {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 16px;
+    }
+
+    .vsd-login-page .wrap {
+        width: 100%;
+        max-width: 440px;
+    }
+
+    .vsd-login-page .head {
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+    .vsd-login-page .logo {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        border-radius: 18px;
+        padding: 8px;
+        box-shadow: 0 10px 25px -10px var(--ring);
+        border: 1px solid var(--border);
+    }
+
+    .vsd-login-page .logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .vsd-login-page .brand {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+        color: var(--primary);
+        margin: 0;
+    }
+
+    .vsd-login-page h1 {
+        margin: 8px 0 0;
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--foreground);
+    }
+
+    .vsd-login-page .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 32px;
+        box-shadow: 0 20px 40px -20px var(--ring);
+    }
+
+    .vsd-login-page form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .vsd-login-page .field label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: var(--foreground);
+    }
+
+    .vsd-login-page .input-wrap {
+        position: relative;
+    }
+
+    .vsd-login-page .input-wrap svg.lead {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        width: 16px;
+        height: 16px;
+    }
+
+    .vsd-login-page input {
+        width: 100%;
+        height: 44px;
+        padding: 0 12px 0 36px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #fff;
+        font-size: 15px;
+        color: var(--foreground);
+        outline: none;
+        font-family: inherit;
+        transition: border-color .15s, box-shadow .15s;
+    }
+
+    .vsd-login-page input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--ring);
+    }
+
+    .vsd-login-page input:disabled {
+        background: #f8fafc;
+        cursor: not-allowed;
+    }
+
+    .vsd-login-page .pwd input {
+        padding-right: 42px;
+    }
+
+    .vsd-login-page .toggle {
+        position: absolute;
+        right: 6px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        color: var(--muted);
+        padding: 8px;
+        border-radius: 8px;
+        display: inline-flex;
+    }
+
+    .vsd-login-page .toggle:hover {
+        color: var(--foreground);
+    }
+
+    .vsd-login-page .row {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .vsd-login-page .row a {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--primary);
+        text-decoration: none;
+    }
+
+    .vsd-login-page .row a:hover {
+        text-decoration: underline;
+    }
+
+    .vsd-login-page .login-error {
+        border: 1px solid #fecaca;
+        background: #fef2f2;
+        color: #991b1b;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .vsd-login-page button.submit {
+        height: 44px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: filter .15s;
+    }
+
+    .vsd-login-page button.submit:hover:not(:disabled) {
+        filter: brightness(1.08);
+    }
+
+    .vsd-login-page button.submit:disabled {
+        opacity: .7;
+        cursor: wait;
+    }
+
+    .vsd-login-page footer {
+        border-top: 1px solid var(--border);
+        background: rgba(255,255,255,.8);
+        backdrop-filter: blur(6px);
+        padding: 16px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.6;
+    }
+
+    .vsd-login-page footer .org {
+        font-weight: 600;
+        color: var(--foreground);
+    }
+</style>
